@@ -1,0 +1,45 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "Win64-MSVC",
+      "includePath": [
+        "${workspaceFolder}/shared/qt",
+        "${workspaceFolder}/shared/pinnedtls",
+        "${workspaceFolder}/shared/security",
+        "${workspaceFolder}/Apotheosis",
+        "${workspaceFolder}/Apotheosis/src",
+        "${workspaceFolder}/Apotheosis/src/**",
+        "${workspaceFolder}/Apotheosis/qt_ui",
+        "${workspaceFolder}/Apotheosis/qt_ui/**",
+        "${workspaceFolder}/Apotheosis/src/modules/lua-5.1.5/src",
+        "${workspaceFolder}/Apotheosis/src/modules/serial/include",
+        "${workspaceFolder}/Apotheosis/src/modules/opencv/prebuilt/opencv/build/include",
+        "${workspaceFolder}/Apotheosis/src/modules/TensorRT-10.15.1.29/include",
+        "${workspaceFolder}/packages/Microsoft.ML.OnnxRuntime.1.22.0/build/native/include",
+        "${workspaceFolder}/Janus/host",
+        "${workspaceFolder}/Janus/firmware/User",
+        "${workspaceFolder}/NDI",
+        "${workspaceFolder}/NDI/third_party/ndi/include",
+        "D:/KFGJ/Qt/6.8.3/msvc2022_64/include",
+        "D:/KFGJ/Qt/6.8.3/msvc2022_64/include/**",
+        "D:/KFGJ/CUDA/v12.9/include",
+        "D:/KFGJ/CUDNN/v9.17/include"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE",
+        "NOMINMAX",
+        "WIN32_LEAN_AND_MEAN",
+        "USE_CUDA",
+        "APOTH_LOCAL_TEST"
+      ],
+      "windowsSdkVersion": "10.0.26100.0",
+      "compilerPath": "D:/KFGJ/msvc144/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+      "cStandard": "c11",
+      "cppStandard": "c++20",
+      "intelliSenseMode": "windows-msvc-x64"
+    }
+  ]
+}

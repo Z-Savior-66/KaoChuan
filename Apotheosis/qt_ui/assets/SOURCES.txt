@@ -1,0 +1,10 @@
+Xbox Wireless Controller, Carbon Black — official Microsoft product render.
+Source page: https://www.microsoft.com/en-us/d/xbox-wireless-controller/8xn59crbsqgz
+Source asset: https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/gldn-Xbox-Cntrl-Black-b00?fmt=png-alpha&wid=1600&hei=1600&fit=constrain&qlt=100
+Retrieved: 2026-10-31. Image owned by Microsoft. Used as a fixed visual reference;
+the image is not a claim that Janus is original Xbox hardware or firmware.
+
+Current UI asset: xbox-controller-elevated.png — derived elevated-front render
+created with the built-in image_gen tool from the official reference above on 2026-10-31.
+Centered front view, downward camera angle, LB/RB and LT/RT visible, transparent alpha.
+This asset is not an unmodified official product photograph.

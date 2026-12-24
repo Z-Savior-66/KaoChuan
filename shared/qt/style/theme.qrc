@@ -1,0 +1,23 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="style/theme.qss">theme.qss</file>
+        <file alias="assets/apotheosis_logo.png">../assets/apotheosis_logo.png</file>
+        <file alias="assets/chevron-down.png">../assets/chevron-down.png</file>
+        <file alias="assets/chevron-down-hover.png">../assets/chevron-down-hover.png</file>
+        <file alias="assets/chevron-down-disabled.png">../assets/chevron-down-disabled.png</file>
+        <file alias="assets/dots-vertical.png">../assets/dots-vertical.png</file>
+        <file alias="assets/dots-vertical-hover.png">../assets/dots-vertical-hover.png</file>
+        <file alias="fonts/Archivo-400.ttf">../fonts/Archivo-400.ttf</file>
+        <file alias="fonts/Archivo-500.ttf">../fonts/Archivo-500.ttf</file>
+        <file alias="fonts/Archivo-600.ttf">../fonts/Archivo-600.ttf</file>
+        <file alias="fonts/Archivo-700.ttf">../fonts/Archivo-700.ttf</file>
+        <file alias="fonts/Archivo-800.ttf">../fonts/Archivo-800.ttf</file>
+        <file alias="fonts/Archivo-900.ttf">../fonts/Archivo-900.ttf</file>
+        <file alias="fonts/ArchivoSemiExpanded-600.ttf">../fonts/ArchivoSemiExpanded-600.ttf</file>
+        <file alias="fonts/ArchivoSemiExpanded-700.ttf">../fonts/ArchivoSemiExpanded-700.ttf</file>
+        <file alias="fonts/ArchivoSemiExpanded-800.ttf">../fonts/ArchivoSemiExpanded-800.ttf</file>
+        <file alias="fonts/ArchivoExpanded-700.ttf">../fonts/ArchivoExpanded-700.ttf</file>
+        <file alias="fonts/ArchivoExpanded-800.ttf">../fonts/ArchivoExpanded-800.ttf</file>
+        <file alias="fonts/ArchivoExpanded-900.ttf">../fonts/ArchivoExpanded-900.ttf</file>
+    </qresource>
+</RCC>

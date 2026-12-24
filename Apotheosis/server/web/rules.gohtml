@@ -1,0 +1,88 @@
+{{define "rules"}}
+<section class="card">
+  <h2>新建规则</h2>
+  <form class="grid" method="post" action="/admin/rules/create">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="wide">规则名<input name="name" placeholder="例如 调试器出现 2 次 → P3" required></label>
+    <label>事件
+      <select name="event">
+        <option value="debug_detected">debug_detected 调试器</option>
+        <option value="vm_detected">vm_detected 虚拟机</option>
+        <option value="integrity_fail">integrity_fail 完整性</option>
+        <option value="module_injected">module_injected 注入</option>
+        <option value="hwid_tamper">hwid_tamper 机器码篡改</option>
+        <option value="vmp_unprotected">vmp_unprotected 未加壳</option>
+        <option value="beat_anomaly">beat_anomaly 心跳异常</option>
+        <option value="*">* 任意事件</option>
+      </select>
+    </label>
+    <label>触发次数<input name="count" type="number" value="1" min="1"></label>
+    <label>统计窗口（秒）<input name="window" type="number" value="86400"></label>
+    <label>最低等级<input name="severity" type="number" value="0" min="0" max="5"></label>
+    <label>冷却（秒）<input name="cooldown" type="number" value="600"></label>
+    <label>动作
+      <select name="action">
+        <option value="ban">拉黑设备</option>
+        <option value="punish">下发 P10 黑洞</option>
+        <option value="degrade">功能降级</option>
+        <option value="revoke">踢线</option>
+        <option value="freeze">冻结账号</option>
+        <option value="notify">仅标记</option>
+      </select>
+    </label>
+    <label>拉黑范围
+      <select name="scope"><option value="hwid">hwid</option><option value="ip">ip</option><option value="account">account</option></select>
+    </label>
+    <label>P10 预设
+      <select name="preset">
+        <option value="net-hang">net-hang 全静默</option>
+        <option value="net-divert">net-divert 全流量+DNS</option>
+        <option value="net-rst">net-rst 立刻重置</option>
+        <option value="net-drip">net-drip 弱网滴流</option>
+        <option value="net-empty">net-empty 空响应</option>
+        <option value="net-scope">net-scope 仅本进程</option>
+      </select>
+    </label>
+    <label>降级模块<input name="module" placeholder="all / aim / trigger / model"></label>
+    <label>等级<input name="level" type="number" value="3" min="1" max="9"></label>
+    <label>有效期（小时，0=永久）<input name="ttl" type="number" value="0"></label>
+    <label class="wide">原因<input name="reason" placeholder="出现在审计与证据里"></label>
+    <label class="check"><input type="checkbox" name="enabled" checked> 启用</label>
+    <label class="check"><input type="checkbox" name="dry_run"> 演练模式（只记录不执行）</label>
+    <button class="primary" type="submit">创建规则</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>规则列表</h2>
+  <table>
+    <thead><tr><th>规则</th><th>事件</th><th>阈值</th><th>动作</th><th>触发次数</th><th>最近触发</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Rules}}
+      <tr>
+        <td>{{.Name}}<div class="dim tiny mono">{{.ID}}</div></td>
+        <td title="{{.Event}}">{{label .Event}}{{if gt .MinSeverity 0}}<div class="dim tiny">等级 ≥{{.MinSeverity}}</div>{{end}}</td>
+        <td>{{if gt .CountGTE 1}}{{.CountGTE}} 次 / {{.WindowSec}}s{{else}}立即{{end}}</td>
+        <td class="dim">
+          {{range .Actions}}{{label .Type}}{{if .Preset}} {{.Preset}}{{end}}{{if .Scope}} {{label .Scope}}{{end}}{{if .Message}} {{label .Message}}{{end}}；{{end}}
+        </td>
+        <td>{{.Fires}}</td>
+        <td class="dim">{{ts .LastFired}}</td>
+        <td>
+          {{if not .Enabled}}<span class="tag off">停用</span>{{else if .DryRun}}<span class="tag dry">演练</span>{{else}}<span class="tag ok">已启用</span>{{end}}
+        </td>
+        <td class="actions">
+          <form method="post" action="/admin/rules/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            {{if .Enabled}}<button name="op" value="disable">停用</button>{{else}}<button name="op" value="enable">启用</button>{{end}}
+            {{if .DryRun}}<button name="op" value="live">转正式</button>{{else}}<button name="op" value="dry">转演练</button>{{end}}
+            <button name="op" value="delete" class="danger">删除</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="8" class="dim">还没有规则</td></tr>{{end}}
+    </tbody>
+  </table>
+  <p class="muted tiny">规则只在服务端评估：客户端只上报事件，不决定惩罚。演练模式用于上线前验证阈值，不会真的动用户。</p>
+</section>
+{{end}}

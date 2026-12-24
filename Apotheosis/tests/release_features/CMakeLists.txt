@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.24)
+project(ReleaseFeatureChecks LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_AUTOMOC ON)
+get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+set(TC "D:/Kaochuan/tool" CACHE PATH "Existing shared build dependencies")
+set(CMAKE_PREFIX_PATH "${TC}/qt/6.8.3/msvc2022_64")
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+add_compile_options(/utf-8 /Zc:char8_t- /EHsc)
+set(SRC "${ROOT}/Apotheosis/src")
+set(UI "${ROOT}/Apotheosis/qt_ui")
+include_directories("${SRC}" "${SRC}/config" "${UI}" "${TC}/opencv/opencv/build/include" "${TC}/cuda/include" "${TC}/include")
+set(OPENCV "${TC}/opencv/opencv/build/x64/vc16/lib/opencv_world4130.lib")
+add_executable(feature_logic test_logic.cpp "${SRC}/config/config.cpp" "${SRC}/control/types.cpp")
+target_link_libraries(feature_logic PRIVATE ws2_32 "${OPENCV}")
+add_executable(trigger_history ../control_regression/test_trigger_timing.cpp "${SRC}/control/types.cpp")
+add_executable(heartbeat_policy test_heartbeat_policy.cpp)
+add_executable(feature_capture ../world_model_tests/test_capture.cpp "${SRC}/capture/auto_capture.cpp"
+    "${SRC}/capture/image_encoding.cpp" "${SRC}/mem/gpu_image.cpp" "${SRC}/config/config.cpp")
+target_link_libraries(feature_capture PRIVATE ws2_32 "${OPENCV}" "${TC}/cuda/lib/x64/cudart.lib")
+add_executable(feature_ui test_ui.cpp "${UI}/config/config_bridge.h" "${UI}/config/ConfigManager.cpp"
+    "${UI}/pages/AutoFlashPage.cpp" "${UI}/pages/AutoCapturePage.cpp" "${UI}/widgets/TriggerWorkflowEditor.cpp"
+    "${UI}/widgets/CardWidget.cpp" "${UI}/widgets/FormKit.cpp" "${UI}/widgets/ToggleSwitch.cpp" "${UI}/widgets/IconFont.cpp"
+    "${SRC}/config/config.cpp" "${SRC}/control/types.cpp" "${SRC}/runtime/aim_telemetry.cpp")
+target_link_libraries(feature_ui PRIVATE Qt6::Widgets ws2_32 "${OPENCV}")

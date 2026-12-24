@@ -1,0 +1,145 @@
+## P&A PRO 鼠标与键盘控制 ​
+本页命令会改变电脑侧 HID 输出，使用前需要通过 .mode(1) 进入控制模式。
+## 鼠标移动 ​
+## .move(dx, dy) ​
+发送一次相对移动：
+参数 | 范围 | 说明 | 
+dx | int32 | X 轴相对位移，正数向右，负数向左 | 
+dy | int32 | Y 轴相对位移，正数向下，负数向上 | 
+textTX: .move(100,0) -> 向右移动
+TX: .move(0,-50) -> 向上移动
+TX: .move(-20,30) -> 向左下移动
+## .curve(dx, dy, steps[, cx, cy[, interval_ms]]) ​
+异步分步完成指定移动；提供 cx,cy 后按控制点形成曲线路径：
+参数 | 范围 | 说明 | 
+dx / dy | int32 | 最终相对位移 | 
+steps | 1 ~ 200 | 分步数量 | 
+cx / cy | int32 | 可选路径控制点 | 
+interval_ms | 1 ~ 20 | 可选每步间隔，默认为 1 ms | 
+textTX: .curve(100,100,20)
+TX: .curve(100,100,20,40,80)
+TX: .curve(100,100,20,40,80,2)
+## .hmove(dx, dy[, duration_ms[, level]]) ​
+异步按指定时长分步完成移动，最终总位移等于 dx,dy：
+参数 | 范围 | 说明 | 
+dx / dy | int32 | 最终相对位移 | 
+duration_ms | 1 ~ 500 | 可选目标时长，省略时固定使用 60 ms | 
+level | 0 ~ 3 | 执行级别，默认并推荐使用 1 | 
+level 会影响分步执行的细度，但不改变最终位移。
+textTX: .hmove(100,100)
+TX: .hmove(100,100,60)
+TX: .hmove(100,100,60,2)
+## 鼠标按键与滚轮 ​
+## 按键编号 ​
+编号 | 按键 | 命令名 | 
+1 | 左键 | left | 
+2 | 右键 | right | 
+3 | 中键 | middle | 
+4 | 侧键 1 | side1 | 
+5 | 侧键 2 | side2 | 
+## 查询物理按键 ​
+.left() / .right() / .middle() / .side1() / .side2() 返回对应物理按键 的当前状态。payload 与 P&A 1.0 保持一致，直接返回 1 或 0：
+textTX: .left()
+RX: 1
+TX: .right()
+RX: 0
+TX: .btns()
+RX: 13
+.btns() 直接返回 5 位 bitmask，适合一次读取五个常用鼠标按键状态：
+Bit | 值 | 按键 | 
+bit0 | 1 | 左键 | 
+bit1 | 2 | 右键 | 
+bit2 | 4 | 中键 | 
+bit3 | 8 | 侧键 1 | 
+bit4 | 16 | 侧键 2 | 
+## 注入按键 ​
+textTX: .left(1)
+TX: .left(0)
+TX: .right(1)
+TX: .side1(1)
+状态参数使用 0/1：0 表示释放，1 表示按下。也可以一次设置多个按键：
+textTX: .buttons(3)
+TX: .buttons(0)
+mask 取值范围为 0..31，bit0 至 bit4 分别对应左键、右键、中键、侧键 1 和侧键 2。
+## .wheel(delta) ​
+注入滚轮。delta 为 int32，正数向上，负数向下。较大的滚动量建议拆分为多条命令。
+textTX: .wheel(3)
+TX: .wheel(-5)
+## .click(button[, count[, delay_ms]]) ​
+异步点击。命令返回后，设备在后台执行完整点击序列：
+参数 | 范围 | 说明 | 
+button | 1 ~ 5 | 按键编号 | 
+count | 1 ~ 65535 | 点击次数，省略为 1 | 
+delay_ms | 0 ~ 65535 | 按下/释放状态切换间隔；省略或传 0 时使用默认 50 ms | 
+按下保持一个 delay_ms，重复点击时释放也保持一个 delay_ms，因此相邻两次按下约 相隔 2 * delay_ms。
+textTX: .click(1)
+TX: .click(1,2,80)
+TX: .click(2,1,50)
+TX: .click(1,50,10)
+## 键盘控制 ​
+键盘命令用于串口注入、释放、查询和屏蔽物理键盘输入。固件按标准 Report Descriptor 识别可安全控制的 Array 和 NKRO 键盘，不按 VID/PID 或设备型号适配；其他键盘报告保持 透明传递。
+## key 参数 ​
+key 支持 HID keycode 数字，也支持常用别名：
+写法 | 说明 | 
+4 | HID keycode，4 表示 A | 
+a ~ z | 字母键 | 
+30 ~ 38 / 39 | 数字键 1~9 / 0 的 HID keycode；纯数字参数始终按 keycode 解析 | 
+enter / esc / tab / space | 常用控制键 | 
+backspace / delete / insert | 编辑键 | 
+left / right / up / down | 方向键 | 
+home / end / pageup / pagedown | 导航键 | 
+f1 ~ f12 | 功能键 | 
+ctrl / shift / alt / win | 左侧修饰键 | 
+lctrl / lshift / lalt / lgui | 左侧修饰键 | 
+rctrl / rshift / ralt / rgui | 右侧修饰键 | 
+## .down(key) / .up(key) ​
+按下或释放一个键。Array 同时注入数量跟随描述符声明的槽位，安全 NKRO 可使用其 bitmap 范围内的普通键；modifier 不占 Array 槽位：
+textTX: .down(a)
+TX: .up(a)
+TX: .down(ctrl)
+TX: .press(c,35)
+TX: .up(ctrl)
+## .press(key[, hold_ms]) ​
+异步按下并释放一个键。固件只保留一个释放定时器：不同新键会先释放旧键，同一键重复 调用会更新释放时间；并行组合键请使用 .down() / .up()。
+参数 | 范围 | 说明 | 
+key | key | 键名或 HID keycode | 
+hold_ms | 1 ~ 5000 | 保持时间，省略时默认 35 ms | 
+textTX: .press(enter)
+TX: .press(enter,50)
+TX: .press(4,35)
+## .isdown(key) ​
+查询某个键当前是否按下。返回值同时考虑物理键盘状态和串口注入状态：
+textTX: .isdown(a)
+RX: 1
+.isdown() 的 payload 与 P&A 1.0 保持一致，直接返回 1 或 0。
+## .key(key) / .keys() ​
+只读查询物理标准 Array/NKRO 键盘快照。两条命令仅在 debug_control 下可用， 不包含串口注入、屏蔽或重映射后的状态；查询物理与注入合并结果继续使用 .isdown(key)。
+.key(key) 接受本节键名、modifier 或 1..255 的 HID keycode，直接返回 1 / 0：
+textTX: .key(a)
+RX: 1
+TX: .key(231)
+RX: 0
+.keys() 返回完整物理快照：
+textTX: .keys()
+RX: keys valid=1 ... mods=33 rollover=0 keys=[4,5,0,40,0,0]
+字段 | 说明 | 
+valid | 1 表示当前快照可用 | 
+mods | modifier bitmask，bit0..7 对应 HID keycode 0xE0..0xE7 | 
+rollover | 1 表示设备报告 error usage，或完整物理状态超过六项兼容文本容量 | 
+keys | 前 6 个物理 keycode 的兼容投影，未使用项为 0；完整逐键状态使用 .key(key) | 
+响应中可能包含其他来源字段，均为保留信息；客户端应忽略未知字段，不依赖字段顺序。 设备或快照不可用时返回 ERR input_unavailable；未进入控制模式返回 ERR mode_required。普通键遇到 rollover 时 .key() 返回 ERR input_rollover， modifier 仍可可靠查询。快照不可用不代表透明传递或对应固定输出命令一定不支持。
+## .kbd_init() ​
+清空键盘注入状态，并发送空键盘状态。脚本异常结束后可以调用它释放可能残留的按键：
+textTX: .kbd_init()
+## .disable(key, state) / .mask(key, state) ​
+屏蔽或恢复某个物理键盘输入，.mask() 是 .disable() 的别名：
+参数 | 说明 | 
+state=1 | 屏蔽 | 
+state=0 | 恢复 | 
+textTX: .disable(a,1)
+TX: .disable(a,0)
+TX: .mask(shift,1)
+## .remap_key(src, dst) ​
+将物理键 src 重映射为 dst。dst=0 表示清除该键映射；该命令只支持普通 keycode，不支持 modifier 重映射。
+textTX: .remap_key(a,b)
+TX: .remap_key(a,0)

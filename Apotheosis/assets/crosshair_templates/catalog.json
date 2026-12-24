@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "source": "https://www.kkrb.net/?viewpage=view%2Fbattle%2Facc_scope_style",
+  "templates": [
+    {
+      "id": "delta-13110000066",
+      "name": "先进热融合全息瞄准镜",
+      "image": "delta-13110000066.png",
+      "anchor": [
+        13.0,
+        14.0
+      ],
+      "category": "low",
+      "color": "green",
+      "colors": [
+        {
+          "name": "先进热融合全息瞄准镜 建议色",
+          "h_low": 48,
+          "h_high": 81,
+          "s_min": 58,
+          "s_max": 190,
+          "v_min": 106,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000066.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000079",
+      "name": "侧置战斗红点瞄准镜",
+      "image": "delta-13110000079.png",
+      "anchor": [
+        2.0,
+        13.0
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "侧置战斗红点瞄准镜 建议色",
+          "h_low": 1,
+          "h_high": 17,
+          "s_min": 65,
+          "s_max": 192,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000079.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000063",
+      "name": "战斗红点瞄准镜",
+      "image": "delta-13110000063.png",
+      "anchor": [
+        4.5,
+        14.0
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "战斗红点瞄准镜 建议色",
+          "h_low": 165,
+          "h_high": 12,
+          "s_min": 60,
+          "s_max": 133,
+          "v_min": 73,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000063.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000061",
+      "name": "okp-7反射瞄准镜",
+      "image": "delta-13110000061.png",
+      "anchor": [
+        20,
+        4
+      ],
+      "category": "low",
+      "color": "cyan",
+      "colors": [
+        {
+          "name": "okp-7反射瞄准镜 建议色",
+          "h_low": 69,
+          "h_high": 85,
+          "s_min": 59,
+          "s_max": 179,
+          "v_min": 97,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000061.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000049",
+      "name": "PSO战斗2.5倍瞄准镜",
+      "image": "delta-13110000049.png",
+      "anchor": [
+        11.5,
+        11
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "PSO战斗2.5倍瞄准镜 建议色",
+          "h_low": 0,
+          "h_high": 22,
+          "s_min": 110,
+          "s_max": 255,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000049.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000065",
+      "name": "全息二型瞄准镜",
+      "image": "delta-13110000065.png",
+      "anchor": [
+        16.859,
+        15.908
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "全息二型瞄准镜 建议色",
+          "h_low": 167,
+          "h_high": 19,
+          "s_min": 57,
+          "s_max": 211,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000065.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000085",
+      "name": "AP5000反射式瞄准镜",
+      "image": "delta-13110000085.png",
+      "anchor": [
+        16.607,
+        16.771
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "AP5000反射式瞄准镜 建议色",
+          "h_low": 159,
+          "h_high": 17,
+          "s_min": 56,
+          "s_max": 169,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000085.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000040",
+      "name": "全息瞄准镜",
+      "image": "delta-13110000040.png",
+      "anchor": [
+        16.956,
+        18.007
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "全息瞄准镜 建议色",
+          "h_low": 168,
+          "h_high": 17,
+          "s_min": 57,
+          "s_max": 223,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000040.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000093",
+      "name": "棱镜通用二倍光学瞄具",
+      "image": "delta-13110000093.png",
+      "anchor": [
+        22.958,
+        21.327
+      ],
+      "category": "low",
+      "color": "red",
+      "colors": [
+        {
+          "name": "棱镜通用二倍光学瞄具 建议色",
+          "h_low": 159,
+          "h_high": 6,
+          "s_min": 56,
+          "s_max": 154,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000093.webp?t=1752577900",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000067",
+      "name": "先进白热成像战斗瞄准镜",
+      "image": "delta-13110000067.png",
+      "anchor": [
+        89.537,
+        99.507
+      ],
+      "category": "middle",
+      "color": "white",
+      "colors": [
+        {
+          "name": "先进白热成像战斗瞄准镜 建议色",
+          "h_low": 95,
+          "h_high": 114,
+          "s_min": 2,
+          "s_max": 14,
+          "v_min": 194,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000067.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000082",
+      "name": "M157火控光学系统",
+      "image": "delta-13110000082.png",
+      "anchor": [
+        80.571,
+        2.994
+      ],
+      "category": "middle",
+      "color": "black",
+      "colors": [
+        {
+          "name": "M157火控光学系统 建议色",
+          "h_low": 0,
+          "h_high": 179,
+          "s_min": 0,
+          "s_max": 255,
+          "v_min": 0,
+          "v_max": 60
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000082.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000072",
+      "name": "1p-29俄制3倍瞄准镜",
+      "image": "delta-13110000072.png",
+      "anchor": [
+        5.0,
+        9
+      ],
+      "category": "middle",
+      "color": "green",
+      "colors": [
+        {
+          "name": "1p-29俄制3倍瞄准镜 建议色",
+          "h_low": 56,
+          "h_high": 63,
+          "s_min": 152,
+          "s_max": 251,
+          "v_min": 105,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000072.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000069",
+      "name": "LPVO多倍率战斗瞄具",
+      "image": "delta-13110000069.png",
+      "anchor": [
+        75.719,
+        75.814
+      ],
+      "category": "middle",
+      "color": "red",
+      "colors": [
+        {
+          "name": "LPVO多倍率战斗瞄具 建议色",
+          "h_low": 168,
+          "h_high": 19,
+          "s_min": 69,
+          "s_max": 255,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000069.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000052",
+      "name": "侦察1.5/5可调瞄准镜",
+      "image": "delta-13110000052.png",
+      "anchor": [
+        2.124,
+        4.426
+      ],
+      "category": "middle",
+      "color": "red",
+      "colors": [
+        {
+          "name": "侦察1.5/5可调瞄准镜 建议色",
+          "h_low": 2,
+          "h_high": 20,
+          "s_min": 133,
+          "s_max": 224,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000052.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000051",
+      "name": "HAMR组合瞄准镜",
+      "image": "delta-13110000051.png",
+      "anchor": [
+        14.168,
+        13.274
+      ],
+      "category": "middle",
+      "color": "red",
+      "colors": [
+        {
+          "name": "HAMR组合瞄准镜 建议色",
+          "h_low": 174,
+          "h_high": 21,
+          "s_min": 75,
+          "s_max": 255,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000051.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000089",
+      "name": "ACOG精准六倍镜",
+      "image": "delta-13110000089.png",
+      "anchor": [
+        8.5,
+        6.0
+      ],
+      "category": "middle",
+      "color": "red",
+      "colors": [
+        {
+          "name": "ACOG精准六倍镜 建议色",
+          "h_low": 6,
+          "h_high": 18,
+          "s_min": 88,
+          "s_max": 176,
+          "v_min": 75,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000089.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000053",
+      "name": "XCOG突击3.5倍瞄准镜",
+      "image": "delta-13110000053.png",
+      "anchor": [
+        9.0,
+        1
+      ],
+      "category": "middle",
+      "color": "green",
+      "colors": [
+        {
+          "name": "XCOG突击3.5倍瞄准镜 建议色",
+          "h_low": 42,
+          "h_high": 81,
+          "s_min": 68,
+          "s_max": 186,
+          "v_min": 97,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000053.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "delta-13110000081",
+      "name": "PSO狙击8倍瞄准镜",
+      "image": "delta-13110000081.png",
+      "anchor": [
+        58.0,
+        1
+      ],
+      "category": "far",
+      "color": "red",
+      "colors": [
+        {
+          "name": "PSO狙击8倍瞄准镜 建议色",
+          "h_low": 159,
+          "h_high": 21,
+          "s_min": 61,
+          "s_max": 255,
+          "v_min": 72,
+          "v_max": 255
+        }
+      ],
+      "source": "https://www.kkrb.net/image/weapon_scope_style/13110000081.webp?t=1744873000",
+      "anchor_basis": "图案内圆心、尖端或轴线交点；不包含相对屏幕中心的截图偏移",
+      "source_size": [
+        1920,
+        1080
+      ]
+    }
+  ]
+}

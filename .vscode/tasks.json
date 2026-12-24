@@ -1,0 +1,238 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "GOPATH": "D:/KFGJ/cache/go/gopath",
+      "GOCACHE": "D:/KFGJ/cache/go/build",
+      "GOMODCACHE": "D:/KFGJ/cache/go/pkg/mod",
+      "TMP": "D:/KFGJ/cache/KaoChuan/tmp",
+      "TEMP": "D:/KFGJ/cache/KaoChuan/tmp"
+    }
+  },
+  "tasks": [
+    {
+      "label": "cmake: 构建 Apotheosis 主客户端 (本地调试 RelWithDebInfo)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/build.ps1",
+        "-Project",
+        "Apotheosis",
+        "-Config",
+        "RelWithDebInfo",
+        "-LocalTest",
+        "-SkipPackage",
+        "-OutputDir",
+        "D:/KFGJ/cache/KaoChuan/build/apotheosis-debug-out"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "msvc: 构建 Apotheosis 启动器 (Debug)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/Apotheosis/client/launcher/build.ps1",
+        "-DebugBuild",
+        "-Server",
+        "https://127.0.0.1:18443",
+        "-OutExe",
+        "D:/KFGJ/cache/KaoChuan/build/launcher-debug/ApotheosisLauncher.exe"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "cmake: 构建 NDI 桌面发射端 (RelWithDebInfo)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/build.ps1",
+        "-Project",
+        "NDI",
+        "-Config",
+        "RelWithDebInfo",
+        "-SkipPackage",
+        "-OutputDir",
+        "D:/KFGJ/cache/KaoChuan/build/ndi-debug-out"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "go: 初始化本地调试配置 (Apotheosis/server)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/init-server-debug.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "go: 运行授权服务端测试 (Apotheosis/server)",
+      "type": "shell",
+      "command": "D:/KFGJ/Go/bin/go.exe",
+      "args": [
+        "test",
+        "-v",
+        "./..."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Apotheosis/server"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "go: 构建授权服务端 (Apotheosis/server)",
+      "type": "shell",
+      "command": "D:/KFGJ/Go/bin/go.exe",
+      "args": [
+        "build",
+        "-trimpath",
+        "-o",
+        "${workspaceFolder}/Apotheosis/server/dist/server.exe",
+        "."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/Apotheosis/server"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "cmake: 构建 controller_dynamics (Debug)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/cmake-debug.ps1",
+        "-Name",
+        "controller_dynamics",
+        "-SourceDir",
+        "${workspaceFolder}/Apotheosis/tests/controller_dynamics",
+        "-ExtraClFlags",
+        "/Zc:char8_t-"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "cmake: 构建 lua_regression (Debug)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/cmake-debug.ps1",
+        "-Name",
+        "lua_tests",
+        "-SourceDir",
+        "${workspaceFolder}/Apotheosis/tests/lua_tests",
+        "-Targets",
+        "lua_regression"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "cmake: 构建 input_routing (Debug)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/cmake-debug.ps1",
+        "-Name",
+        "input_routing",
+        "-SourceDir",
+        "${workspaceFolder}/Apotheosis/tests/input_routing"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "cmake: 构建 Janus 主机库与探针 (Debug)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/cmake-debug.ps1",
+        "-Name",
+        "janus",
+        "-SourceDir",
+        "${workspaceFolder}/Janus",
+        "-CMakeArgs",
+        "-DBUILD_JANUS_TESTS=OFF"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "cmake: 构建 NDI 运行层静态库 (Debug)",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/cmake-debug.ps1",
+        "-Name",
+        "ndi_runtime",
+        "-SourceDir",
+        "${workspaceFolder}/NDI",
+        "-CMakeArgs",
+        "-DBUILD_NDI_SENDER=OFF"
+      ],
+      "group": "build",
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    }
+  ]
+}

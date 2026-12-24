@@ -1,0 +1,63 @@
+## P&A PRO API ​
+本页是 P&A PRO 公开 API 总入口，面向上位机、脚本和工具集成方。固件升级统一使用 官方升级工具，不通过公开控制命令完成。
+## 接口兼容约定 ​
+本组页面定义 P&A PRO 公开控制 API 的兼容基线。固件版本升级保持已公开的命令名、 参数顺序、单位、二进制类型号与字段编码，以及成功/错误响应语义。
+- 新功能使用新的命令或未分配的类型号；不重新解释已有参数或复用已有类型号。
+- key=value 响应可以增加字段；按字段名读取，不依赖顺序，忽略不认识的字段。
+- 裸值查询仍返回原格式，不在其前后附加说明文字。版本字符串是固件标识，不是数值型 API 版本号。
+- 未识别的状态值保留为未知状态；不得当作成功、已连接或输入未按下。
+- 错误以 ERR 开头。依据错误类别/代码处理，可选诊断字段不属于必须完全匹配的字符串。
+- 未列出的命令、字段和类型号不构成公开接口。升级工具的内部传输协议不用于第三方控制集成。
+正常连接从默认 115200 开始；切速遵循波特率握手。 同一串口只由一个客户端持有，查询按请求/响应顺序执行；不要让控制脚本和升级工具同时使用设备。
+## 文档目录 ​
+文档 | 内容 | 
+通信协议 | 串口参数、文本格式、Compact Binary Frame 和响应格式 | 
+系统与连接 | 运行模式、版本、公开状态、回显和波特率 | 
+鼠标与键盘 | 移动、按键、滚轮、键盘注入、查询与重映射 | 
+手柄与安全控制 | 标准 HID 手柄、物理输入屏蔽和安全释放 | 
+示例与命令速查 | Python 封装、常见流程和完整命令索引 | 
+## 快速开始 ​
+## 打开串口 ​
+Python 示例使用 pyserial：
+pythonimport serial
+import time
+ser = serial.Serial()
+ser.port = "COM3" # 修改为实际串口号
+ser.baudrate = 115200
+ser.timeout = 1.0
+ser.write_timeout = 0.5
+ser.dtr = False
+ser.rts = False
+ser.open()
+ser.setDTR(False)
+ser.setRTS(False)
+time.sleep(0.1)
+## 发送命令 ​
+P&A Native Command 使用 .command(args) 形式，并以 \r\n 结尾：
+pythondef send(ser, cmd):
+ data = (cmd + "\r\n").encode("ascii")
+ if ser.write(data) != len(data):
+ raise IOError("串口未完整写入，执行结果未知，不要自动重发")
+def query(ser, cmd):
+ send(ser, cmd)
+ raw = ser.readline()
+ if not raw.endswith(b"\r\n"):
+ raise TimeoutError("未收到完整响应，请检查会话状态")
+ resp = raw.decode("ascii").strip()
+ if resp.startswith("ERR"):
+ raise RuntimeError(resp)
+ return resp
+print(query(ser, ".version()"))
+print(query(ser, ".mode()"))
+## 控制前切换模式 ​
+系统和连接查询可以在默认模式下使用。会改变电脑侧 HID 输出的命令，例如移动、按键、 滚轮、键盘注入、手柄增强和输入屏蔽，需要先进入控制模式；纯物理 .key() / .keys() / .gbtn() / .gbtns() / .gpad() 查询也只在控制模式下开放。
+控制能力按设备实际提供的接口分别识别，不按产品外观分类。复合设备可以使用其实际提供 的对应命令；同类接口存在多个时固定使用首个兼容接口。目标接口或字段不受支持时返回 ERR app=-3，清除和松开软件状态仍可执行。
+pythonprint(query(ser, ".mode(1)")) # debug_control
+send(ser, ".move(20,0)")
+send(ser, ".click(1,1,50)")
+print(query(ser, ".mode(0)")) # passthrough
+## 集成建议 ​
+- 第一次连接设备，先完成快速开始。
+- 常规工具优先使用可读性更好的文本命令；高频控制再评估 Compact Binary Frame。
+- 脚本退出前执行安全释放流程，见手柄与安全控制。
+- 需要完整示例或查找命令时，进入示例与命令速查。

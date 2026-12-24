@@ -1,0 +1,70 @@
+## P&A PRO 手柄与安全控制 ​
+## 手柄增强控制 ​
+现有手柄控制模块会自动支持兼容的标准 HID 手柄，不绑定品牌或型号，可控制按键、 摇杆、扳机和方向帽。当前命令作用于已连接的首个兼容手柄，具体可用数量以该手柄 实际支持情况为准。
+## 物理状态查询 ​
+.gbtn(index)、.gbtns() 和 .gpad() 只读查询物理标准 HID 手柄状态， 仅在 debug_control 下可用，结果不包含串口侧的增强控制状态。
+命令 | 返回值 | 
+.gbtn(index) | 物理按钮 1..32 的 1 / 0 | 
+.gbtns() | 32 位物理按钮 bitmask 的无符号十进制值 | 
+.gpad() | 按钮、轴、扳机和 Hat 的聚合快照 | 
+textTX: .gbtn(1)
+RX: 1
+TX: .gbtns()
+RX: 2147483653
+TX: .gpad()
+RX: gpad valid=1 ... buttons_supported=1 buttons_valid=1 buttons=2147483653 axis_supported=63 axis_valid=37 axes=[-32768,0,32767,-1,100,-100] trigger_supported=3 trigger_valid=1 triggers=[0,65535] hat_supported=1 hat_valid=0 hat=-1
+axis_* 的 bit0..5 对应 X/Y/Z/Rx/Ry/Rz，trigger_* 的 bit0..1 对应 Accelerator/Brake。客户端必须先检查对应 *_valid 位，再使用数组中的值。 响应中可能包含其他来源字段，客户端应忽略未知字段。
+设备或字段不可用时返回 ERR input_unavailable；未进入控制模式返回 ERR mode_required。这些查询只支持文本命令，Compact Binary 当前没有对应 selector。
+## 增强控制 ​
+以下命令只在 debug_control 下可写。增强控制和物理输入可以同时使用；未控制的按钮、 摇杆和其他输入会继续正常工作。.gp_button(index,0) 只撤销增强控制，用户仍然按住的 物理按钮不会被强制释放。不受支持的控制项不会影响设备原有输入。
+命令 | 参数和值域 | 说明 | 
+.gp_button(index,state) | index=1..32，state=0/1 | 注入/撤销按钮；可用数量以当前手柄实际支持能力为准 | 
+.gp_axis(axis,value) | axis=0..5，value=-32768..32767 | 规范化轴；0..5=X/Y/Z/Rx/Ry/Rz | 
+.gp_axis_raw(axis,value) | axis=0..5，value=i32 | 使用目标手柄的原始轴数值 | 
+.gp_hat(value) | value=-1..7 | -1=中立；0..7=上、右上、右、右下、下、左下、左、左上 | 
+.gp_hat_raw(value) | value=i32 | 使用目标手柄的原始方向帽数值 | 
+.gp_trigger(index,value) | index=0..1，value=0..65535 | 规范化 Trigger；0=Accelerator，1=Brake | 
+.gp_trigger_raw(index,value) | index=0..1，value=i32 | 使用目标手柄的原始扳机数值 | 
+.gp_release() | 无 | 清除全部增强控制并恢复物理输入 | 
+一般接入建议使用规范化命令，便于兼容不同型号。raw 命令仅适合已经确认目标手柄 原始值范围的场景；数值超出该手柄支持范围时会返回错误。
+textTX: .mode(1)
+RX: debug_control
+TX: .gp_button(1,1)
+TX: .gp_axis(0,32767)
+TX: .gp_hat(-1)
+TX: .gp_trigger(0,65535)
+TX: .gp_release()
+响应 | 含义 | 
+ERR app=-10 | 未进入 debug_control | 
+ERR app=-3 | 没有可用的兼容手柄，或目标控制项不受支持 | 
+ERR app=-4 | 索引或 raw 值超出当前手柄支持范围 | 
+ERR ipc_full | 设备繁忙，请稍后重试 | 
+.gp_release() 会清除本次增强控制状态，让手柄恢复为当前物理输入。
+本节 .gp_* 命令是标准 HID 手柄的开放控制接口。XInput 与厂商自定义手柄采用不同 协议，可以继续透明透传，但不属于上述标准 HID 控制范围。当前暂未开放的是跨型号统一 的震动或灯光命令；手柄原有功能是否可用，以其自身驱动和连接方式为准。
+## 物理输入屏蔽 ​
+设备默认透明透传物理鼠标输入。以下命令可临时屏蔽指定输入，不影响串口注入输出。
+命令 | 说明 | 
+.lock_mx(1) / .lock_mx(0) | 屏蔽 / 恢复物理鼠标 X 轴 | 
+.lock_my(1) / .lock_my(0) | 屏蔽 / 恢复物理鼠标 Y 轴 | 
+.lock_mw(1) / .lock_mw(0) | 屏蔽 / 恢复物理滚轮 | 
+.lock_ml(1) / .lock_ml(0) | 屏蔽 / 恢复物理左键 | 
+.lock_mr(1) / .lock_mr(0) | 屏蔽 / 恢复物理右键 | 
+.lock_mm(1) / .lock_mm(0) | 屏蔽 / 恢复物理中键 | 
+.lock_ms1(1) / .lock_ms1(0) | 屏蔽 / 恢复物理侧键 1 | 
+.lock_ms2(1) / .lock_ms2(0) | 屏蔽 / 恢复物理侧键 2 | 
+textTX: .lock_mx(1)
+TX: .lock_my(1)
+TX: .lock_ml(1)
+TX: .unlock_all()
+状态参数使用 0/1：0 表示恢复，1 表示屏蔽。
+## 安全释放 ​
+## .release(ms) ​
+启动自动释放保护。到达指定时间后，设备会释放按键、清空注入状态并清除手柄增强控制， 用于降低脚本异常退出导致输入状态卡住的风险。
+参数 | 范围 | 说明 | 
+ms | 500 ~ 300000 | 超时时间，单位毫秒 | 
+textTX: .release(5000)
+每次调用都会重置计时器。
+## .unlock_all() ​
+解除鼠标输入屏蔽与键盘 .disable() / .mask() 屏蔽：
+textTX: .unlock_all()
+.unlock_all() 不会释放串口注入按键，也不会清除键盘重映射。脚本结束时建议依次发送 .buttons(0)、.kbd_init() 和 .unlock_all()；清除某个键盘重映射请使用 .remap_key(src,0)。

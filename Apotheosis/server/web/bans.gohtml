@@ -1,0 +1,49 @@
+{{define "bans"}}
+<section class="card">
+  <h2>生效中的封禁（{{len .Active}}）</h2>
+  <form method="post" action="/admin/bans/action" style="margin-bottom:14px">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <button name="op" value="lift_all" class="danger" onclick="return confirm('解除全部封禁、P10 与冻结？')">一键全部解除</button>
+  </form>
+  <table>
+    <thead><tr><th>时间</th><th>范围</th><th>值</th><th>原因</th><th>等级</th><th>到期</th><th>来源</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Active}}
+      <tr>
+        <td class="dim">{{ts .CreatedAt}}</td>
+        <td>{{label .Scope}}</td>
+        <td class="mono">{{short .Value}}</td>
+        <td>{{.Reason}}</td>
+        <td>{{.Level}}</td>
+        <td class="dim">{{deadline .Until}}</td>
+        <td class="dim tiny">{{.CreatedBy}}</td>
+        <td class="actions">
+          <form method="post" action="/admin/bans/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button name="op" value="lift">解封</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="8" class="dim">没有生效中的封禁</td></tr>{{end}}
+    </tbody>
+  </table>
+  <form class="grid" method="post" action="/admin/bans/action">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="wide">按机器码解封（粘贴完整 hwid）<input name="value" placeholder="e1cd84178824..."></label>
+    <button name="op" value="lift_hwid">解封该机器</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>历史（最近 100 条）</h2>
+  <table>
+    <thead><tr><th>时间</th><th>范围</th><th>值</th><th>原因</th><th>到期</th></tr></thead>
+    <tbody>
+    {{range .History}}
+      <tr class="dim"><td>{{ts .CreatedAt}}</td><td>{{label .Scope}}</td><td class="mono" title="{{.Value}}">{{short .Value}}</td>
+      <td>{{.Reason}}</td><td>{{deadline .Until}}</td></tr>
+    {{else}}<tr><td colspan="5" class="dim">无</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

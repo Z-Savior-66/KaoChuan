@@ -1,0 +1,150 @@
+## P&A PRO 示例与命令速查 ​
+## Python 封装类 ​
+pythonimport serial
+import time
+class PnA:
+ def __init__(self, port="COM3", baud=115200):
+ self.ser = serial.Serial()
+ self.ser.port = port
+ self.ser.baudrate = baud
+ self.ser.timeout = 1.0
+ self.ser.write_timeout = 0.5
+ self.ser.dtr = False
+ self.ser.rts = False
+ self.ser.open()
+ self.ser.setDTR(False)
+ self.ser.setRTS(False)
+ time.sleep(0.1)
+ self.ser.reset_input_buffer()
+def close(self):
+ self.ser.close()
+def send(self, cmd):
+ data = (cmd + "\r\n").encode("ascii")
+ if self.ser.write(data) != len(data):
+ raise IOError("串口未完整写入，执行结果未知，不要自动重发")
+def query(self, cmd):
+ self.send(cmd)
+ raw = self.ser.readline()
+ if not raw.endswith(b"\r\n"):
+ raise TimeoutError("未收到完整响应，请检查会话状态")
+ resp = raw.decode("ascii").strip()
+ if resp.startswith("ERR"):
+ raise RuntimeError(resp)
+ return resp
+def mode(self, value=None):
+ if value is None:
+ return self.query(".mode()")
+ return self.query(f".mode({value})")
+def control_on(self):
+ return self.mode(1)
+def control_off(self):
+ return self.mode(0)
+def move(self, dx, dy):
+ self.send(f".move({dx},{dy})")
+def hmove(self, dx, dy, duration_ms=60, level=1):
+ self.send(f".hmove({dx},{dy},{duration_ms},{level})")
+def click(self, button=1, count=1, delay_ms=50):
+ self.send(f".click({button},{count},{delay_ms})")
+def wheel(self, delta):
+ self.send(f".wheel({delta})")
+def key_press(self, key, hold_ms=35):
+ self.send(f".press({key},{hold_ms})")
+def key_down(self, key):
+ self.send(f".down({key})")
+def key_up(self, key):
+ self.send(f".up({key})")
+def physical_key(self, key):
+ return self.query(f".key({key})") == "1"
+def physical_keys(self):
+ return self.query(".keys()")
+def gamepad_button(self, index):
+ return self.query(f".gbtn({index})") == "1"
+def gamepad_buttons(self):
+ return int(self.query(".gbtns()"), 10)
+def gamepad_state(self):
+ return self.query(".gpad()")
+def lock_mouse_move(self, enabled=True):
+ value = 1 if enabled else 0
+ self.send(f".lock_mx({value})")
+ self.send(f".lock_my({value})")
+def release_after(self, ms=5000):
+ self.send(f".release({ms})")
+def unlock_all(self):
+ self.send(".buttons(0)")
+ self.send(".kbd_init()")
+ self.send(".unlock_all()")
+## 基本鼠标操作 ​
+pythonpa = PnA("COM3")
+print(pa.query(".version()"))
+pa.control_on()
+pa.release_after(5000)
+pa.move(100, 0)
+pa.move(0, -50)
+pa.hmove(120, 80, 80, 1)
+pa.click(1)
+pa.click(1, count=2, delay_ms=80)
+pa.wheel(-3)
+pa.unlock_all()
+pa.control_off()
+pa.close()
+## 键盘组合键 ​
+pythonpa = PnA("COM3")
+pa.control_on()
+pa.release_after(5000)
+pa.key_down("ctrl")
+pa.key_press("c", 35)
+pa.key_up("ctrl")
+pa.unlock_all()
+pa.control_off()
+pa.close()
+## 屏蔽物理鼠标移动并接管 ​
+pythonpa = PnA("COM3")
+pa.control_on()
+pa.release_after(10000)
+pa.lock_mouse_move(True)
+for _ in range(200):
+ pa.move(3, 0)
+ time.sleep(0.005)
+pa.unlock_all()
+pa.control_off()
+pa.close()
+## 命令速查表 ​
+命令 | 类型 | 说明 | 
+.version() | 查询 | 固件版本 | 
+.info() | 查询 | 基础运行信息 | 
+.status() | 查询 | 公开设备状态 | 
+.mode() | 查询 | 当前运行模式 | 
+.mode(0/1) | 设置 | 切换透明透传 / 开放控制模式 | 
+.echo() | 查询 | 当前兼容回显状态 | 
+.echo(1/0) | 设置 | 设置兼容回显状态；控制成功仍静默 | 
+.baud() | 查询 | 当前波特率 | 
+.baud(rate) | 设置 | 切换波特率 | 
+.move(dx,dy) | 鼠标 | 相对移动 | 
+.curve(dx,dy,steps[,cx,cy[,interval]]) | 鼠标 | 分步或指定控制点的曲线移动 | 
+.hmove(dx,dy[,duration[,level]]) | 鼠标 | 按指定时长分步移动 | 
+.left/right/middle/side1/side2() | 鼠标 | 查询物理按键状态 | 
+.btns() | 鼠标 | 查询全部物理按键 bitmask | 
+.left/right/middle/side1/side2(state) | 鼠标 | 注入按键状态 | 
+.buttons(mask) | 鼠标 | 批量设置鼠标按键 | 
+.wheel(delta) | 鼠标 | 滚轮注入 | 
+.click(button[,count[,delay]]) | 鼠标 | 异步点击 | 
+.down(key) | 键盘 | 按下键 | 
+.up(key) | 键盘 | 释放键 | 
+.press(key[,hold]) | 键盘 | 异步按下并释放 | 
+.isdown(key) | 查询 | 查询键盘按下状态 | 
+.key(key) / .keys() | 查询 | 查询纯物理标准 Array/NKRO 键盘状态；仅 debug_control | 
+.kbd_init() | 键盘 | 清空键盘注入状态 | 
+.disable(key,1/0) | 键盘 | 屏蔽 / 恢复物理键盘输入 | 
+.mask(key,1/0) | 键盘 | .disable() 的别名 | 
+.remap_key(src,dst) | 键盘 | 物理键重映射 | 
+.gbtn(index) / .gbtns() / .gpad() | 查询 | 查询纯物理标准 HID 手柄状态；仅 debug_control | 
+.gp_button(index,0/1) | 手柄 | 注入 / 撤销标准 HID 手柄按钮 | 
+.gp_axis(axis,value) / .gp_axis_raw(axis,value) | 手柄 | 设置规范化 / 原始轴数值 | 
+.gp_hat(value) / .gp_hat_raw(value) | 手柄 | 设置规范化 / 原始方向帽数值 | 
+.gp_trigger(index,value) / .gp_trigger_raw(index,value) | 手柄 | 设置规范化 / 原始扳机数值 | 
+.gp_release() | 手柄 | 清除全部手柄增强状态 | 
+.lock_mx/my(1/0) | 屏蔽 | 屏蔽 / 恢复物理鼠标 X/Y 轴 | 
+.lock_mw(1/0) | 屏蔽 | 屏蔽 / 恢复物理滚轮 | 
+.lock_ml/mr/mm/ms1/ms2(1/0) | 屏蔽 | 屏蔽 / 恢复物理鼠标按键 | 
+.release(ms) | 安全 | 自动释放保护 | 
+.unlock_all() | 安全 | 解除鼠标与键盘输入屏蔽 |

@@ -1,0 +1,122 @@
+## P&A PRO 通信协议 ​
+## 串口参数 ​
+项目 | 值 | 
+默认波特率 | 115200 | 
+可选波特率 | 115200 / 500000 / 1000000 / 2000000 / 4000000 / 8000000 | 
+数据位 | 8 | 
+停止位 | 1 | 
+校验 | 无 | 
+流控 | 无 | 
+最大文本命令长度 | 160 个 ASCII 字节，不含结尾的 \r\n | 
+命令结束符 | \r\n | 
+建议打开串口时保持 DTR 和 RTS 为低电平，以获得稳定连接。
+## 命令格式 ​
+格式 | 示例 | 说明 | 
+.cmd(args) | .move(10,-3) | 推荐格式 | 
+.cmd(args,) | .move(10,-3,) | 允许尾随逗号，便于脚本拼接 | 
+P&A PRO 同时支持两种公开二进制传输格式：
+格式 | 帧结构 | 适用场景 | 
+P&A 1.0 兼容帧 | DE AD <len_lo> <len_hi> <ASCII payload> | 兼容 P&A 1.0 上位机 | 
+P&A PRO Compact Binary Frame | 5A A5 <type> <len> <seq> <payload> <crc8> | 高频、低开销控制 | 
+P&A 1.0 兼容帧的 len 为 16 位小端长度，payload 为 ASCII 命令字符串。 兼容帧 payload 上限为 128 字节，不使用 160 字节的文本行上限。Compact Binary Frame 的 crc8 覆盖 type、len、seq 和 payload。常规集成优先使用 可读性更好的 P&A Native Command；已有 P&A 1.0 工具使用兼容帧，高频控制再使用 Compact Binary Frame。
+## Compact Binary Frame ​
+Compact Binary Frame 不使用 \r\n 结束符，总长度为 6 + len，即 6-38 字节。 多字节整数均为小端序，有符号整数使用二进制补码。
+偏移 | 长度 | 字段 | 说明 | 
+0 | 1 | sync0 | 固定 0x5A | 
+1 | 1 | sync1 | 固定 0xA5 | 
+2 | 1 | type | 命令类型 | 
+3 | 1 | len | payload 字节数，范围 0..32 | 
+4 | 1 | seq | 调用方自定义 u8 标签；不会在响应中回显，不能用于响应关联 | 
+5 | len | payload | 由 type 决定 | 
+5 + len | 1 | crc8 | 覆盖 type + len + seq + payload，不包含同步字节 | 
+CRC 使用 CRC-8/SMBUS 参数：多项式 0x07、初值 0x00、RefIn=false、 RefOut=false、XorOut=0x00。每帧请一次完整发送，并检查主机写入的字节数。 发送中断或超时不表示设备未执行；不要自动重发移动、滚轮、点击等会产生累计效果的命令。 仅关闭再打开电脑串口不会重置设备中的半帧。无法确认帧边界时，先停止发送并恢复设备连接状态； 必要时重新上电，再查询身份和模式。重新上电必须断开所有供电，包括串口连接带来的供电。
+## 命令类型 ​
+下表中的偏移均从 payload 第一个字节开始。i8/i16/i32 为有符号整数， u8/u16/u32 为无符号整数。第三方集成仅使用下表列出的公开类型。
+type | 名称 | len | payload | 
+0x01 | INPUT | 7 | dx:i16@0, dy:i16@2, wheel:i8@4, buttons:u8@5, flags:u8@6；buttons=0..31，flags 仅 bit0 合法，bit0=1 时才应用 buttons | 
+0x02 | MOVE | 8 | dx:i32@0, dy:i32@4 | 
+0x03 | WHEEL | 4 | delta:i32@0 | 
+0x04 | BUTTONS | 1 | mask:u8@0，范围 0..31 | 
+0x05 | BUTTON | 2 | button:u8@0, pressed:u8@1；button 0..4，pressed 0=false、非 0=true | 
+0x06 | LOCK | 2 | target:u8@0, enabled:u8@1；target 0..7，enabled 0=false、非 0=true | 
+0x07 | CLICK | 6 | button:u8@0, count:u16@1, delay_ms:u16@3, has_delay:u8@5；count 必须大于 0，未指定或 0 delay 使用默认 50ms | 
+0x08 | RELEASE | 4 | ms:u32@0；执行范围 500..300000 | 
+0x09 | BAUD | 4 | rate:u32@0；仅支持本页串口参数表列出的波特率 | 
+0x0A | QUERY | 1 | query_id:u8@0，映射见下表 | 
+0x0B | UNLOCK_ALL | 0 | 无 payload | 
+0x0E | ECHO_SET | 1 | enabled:u8@0，0=false、非 0=true | 
+0x11 | MODE_SET | 1 | mode:u8@0；0=passthrough，1=debug_control | 
+0x12 | GAMEPAD_BUTTON | 2 | index:u8@0, state:u8@1；index 1..32，state 0/1 | 
+0x13 | GAMEPAD_AXIS | 6 | axis:u8@0, flags:u8@1, value:i32@2；axis 0..5 | 
+0x14 | GAMEPAD_HAT | 5 | flags:u8@0, value:i32@1 | 
+0x15 | GAMEPAD_TRIGGER | 6 | index:u8@0, flags:u8@1, value:i32@2；index 0..1 | 
+0x16 | GAMEPAD_RELEASE | 0 | 无 payload | 
+INPUT.dx/dy 范围为 -32768..32767，wheel 范围为 -128..127。MOVE 和 WHEEL 的 Binary payload 使用完整 i32；这与部分文本命令的参数限制不同。 Compact 高频鼠标输入不提供逐帧同步能力错误；接入设备不支持滚轮或对应按键时， 不支持的分量会被忽略，其他可支持分量仍会执行。需要通过 ERR app=-3 确认能力时， 请改用文本命令。
+GAMEPAD_AXIS/HAT/TRIGGER 的 flags 仅 bit0 合法：bit0=1 表示 raw，其余位必须为 0。flags=0 时，Axis 使用 -32768..32767、Hat 使用 -1..7、Trigger 使用 0..65535；raw 值必须位于目标手柄支持的原始范围内。
+输入控制类 INPUT/MOVE/WHEEL/BUTTONS/BUTTON/LOCK/CLICK/RELEASE/UNLOCK_ALL/GAMEPAD_* 执行前仍需通过 MODE_SET=1 或文本 .mode(1) 进入 debug_control。
+## 查询和值映射 ​
+query_id | 查询 | 文本响应示例 | 
+0x00 | version | v1.0\r\n | 
+0x01 | info | version=...\r\n | 
+0x03 | echo | 0\r\n / 1\r\n | 
+0x04 | baud | 115200\r\n | 
+0x05 | buttons | 0\r\n / bitmask | 
+0x07 | mode | passthrough\r\n / debug_control\r\n | 
+Compact Binary 当前没有 .status() selector；公开状态仍使用文本 .status()。
+字段 | 数值映射 | 
+BUTTON.button | 0=left, 1=right, 2=middle, 3=side1, 4=side2；注意 Binary 为 0 基，文本 .click(button) 为 1 基 | 
+BUTTONS.mask / INPUT.buttons | bit0=left、bit1=right、bit2=middle、bit3=side1、bit4=side2 | 
+LOCK.target | 0=X, 1=Y, 2=wheel, 3=left, 4=right, 5=middle, 6=side1, 7=side2 | 
+MODE_SET.mode | 0=passthrough, 1=debug_control | 
+GAMEPAD_AXIS.axis | 0=X, 1=Y, 2=Z, 3=Rx, 4=Ry, 5=Rz | 
+GAMEPAD_TRIGGER.index | 0=Accelerator, 1=Brake | 
+## 响应与错误 ​
+设备不会返回 Binary response frame。查询、模式和波特率命令仍返回本页定义的 ASCII 文本行；一般输入控制成功时保持静默。seq 只参与当前请求，不能用于响应关联 或确认执行结果。
+完整帧解析失败时返回 ASCII ERR binary=-N\r\n：
+错误 | 含义 | 
+-2 | 帧大小、len 或固定 payload 长度错误 | 
+-3 | CRC 不匹配 | 
+-4 | 不支持的 type | 
+-5 | payload 数值超出范围 | 
+-6 | 帧格式错误 | 
+帧格式正确但命令无法执行时返回文本运行时错误，例如未进入控制模式可能返回 ERR app=-10，不支持的波特率返回 ERR baud_unsupported，设备繁忙时返回 ERR ipc_full。明确收到拒绝响应后可按错误原因处理；超时、半帧或断线后的执行结果可能未知， 不能用同一 seq 重发来实现去重。
+## Python 编码示例 ​
+pythonimport struct
+def crc8_smbus(data: bytes) -> int:
+ crc = 0
+ for value in data:
+ crc ^= value
+ for _ in range(8):
+ crc = ((crc << 1) ^ 0x07) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+ return crc
+def compact_frame(frame_type: int, seq: int, payload: bytes = b"") -> bytes:
+ if len(payload) > 32:
+ raise ValueError("payload must be 0..32 bytes")
+ body = bytes((frame_type & 0xFF, len(payload), seq & 0xFF)) + payload
+ return b"\x5A\xA5" + body + bytes((crc8_smbus(body),))
+# 切换到 debug_control：5A A5 11 01 07 01 76
+ser.write(compact_frame(0x11, 0x07, b"\x01"))
+# dx=100, dy=-50, wheel=0, buttons=0, flags=0
+# 5A A5 01 07 2A 64 00 CE FF 00 00 00 9D
+payload = struct.pack("<hhbBB", 100, -50, 0, 0, 0)
+ser.write(compact_frame(0x01, 0x2A, payload))
+# 查询版本：5A A5 0A 01 08 00 5F；响应仍是 ASCII v1.0\r\n
+ser.write(compact_frame(0x0A, 0x08, b"\x00"))
+print(ser.readline().decode("ascii").strip())
+## 响应格式 ​
+P&A 原生命令的文本响应统一为一行 payload：
+text<payload>\r\n
+设备不会额外输出任何提示符或空格；文档中的箭头只作为人工示例或发送方向标记， 不属于固件返回内容。主机端读取一行即可解析 payload。
+查询命令按命令族返回 payload：单值查询直接返回裸值，例如 .version() 返回 v1.0、.mode() 返回 passthrough、.baud() 返回 115200、.echo() 返回 0/1；系统和状态类多字段查询返回 key=value...；单键、单按钮及 bitmask 查询 沿用裸值返回，而 .keys() / .gpad() 返回带字段名的快照。
+textTX: .version()
+RX: v1.0
+TX: .left()
+RX: 1
+TX: .isdown(a)
+RX: 1
+错误响应以 ERR 开头：
+textTX: .unknown()
+RX: ERR parse=-4 line=.unknown()
+当前产品控制通道对控制类和 setter 命令的成功结果保持静默；解析或运行失败仍返回 ERR ...。如需确认实际输入效果，请在电脑端验证。.echo() / .echo(N) 仅保留 兼容状态，详见系统与连接。
+错误示例中的 line=... 等诊断信息可能省略；程序匹配 ERR 和错误类别/代码即可。 成功静默的控制命令不能通过等待一行响应判断完成。查询响应也不是此前动作已送达电脑的 USB 完成确认；.click()、.curve()、.hmove() 等会在后台继续执行。
+文本查询应串行执行，完整读取本次响应后再发下一次。不要周期性清空接收缓冲区来掩盖 未处理的错误；记录意外响应并重新确认会话状态。累计计数可能在重启后归零并发生整数回绕， 不得将累计计数直接解释为瞬时速度或精确事件账本。

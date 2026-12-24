@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/assets/gamepad">
+    <file alias="xbox-front.png">../assets/xbox-controller-elevated.png</file>
+  </qresource>
+</RCC>

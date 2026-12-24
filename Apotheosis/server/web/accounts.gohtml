@@ -1,0 +1,93 @@
+{{define "accounts"}}
+<section class="card">
+  <h2>新建账号</h2>
+  <form class="grid" method="post" action="/admin/accounts/create">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>用户名<input name="username" placeholder="例如 yg_friend" required></label>
+    <label>密码<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="至少 8 位" required></label>
+    <label>套餐
+      <select name="plan">
+        <option value="day">日卡</option>
+        <option value="week">周卡</option>
+        <option value="month" selected>月卡</option>
+        <option value="quarter">季卡</option>
+        <option value="year">年卡</option>
+        <option value="lifetime">永久</option>
+      </select>
+    </label>
+    <label>有效天数（0 为永久）<input name="days" type="number" value="30" min="0" max="36500"></label>
+    <label>设备上限<input name="devices" type="number" value="1" min="1"></label>
+    <label>版本通道
+      <select name="channel">
+        <option value="any" selected>全部（可自选版本）</option>
+        <option value="stable">仅稳定版</option>
+        <option value="beta">仅测试版</option>
+      </select>
+    </label>
+    <label class="wide">备注<input name="note" placeholder="对接人 / 备注"></label>
+    <button class="primary" type="submit">创建</button>
+  </form>
+  <p class="muted tiny">账号只在这里创建，客户端没有注册入口。实际到期时间按“有效天数”计算，0 为永久；套餐用于分类。请妥善交付初始密码。</p>
+</section>
+
+<section class="card">
+  <h2>账号列表 · {{len .Accounts}} / {{.Total}}</h2>
+  <p class="muted tiny">账号授权与在线状态分别显示。踢下线会注销该账号全部有效会话，用户仍可重新登录；冻结或封禁会阻止后续授权复核。</p>
+  <form class="filters" method="get" action="/admin/accounts">
+    <label>搜索<input name="q" value="{{.Query}}" placeholder="账号、备注、机器码或设备地址"></label>
+    <label>账号状态<select name="status">
+      <option value="">全部状态</option>
+      <option value="active" {{if eq .Status "active"}}selected{{end}}>正常</option>
+      <option value="expired" {{if eq .Status "expired"}}selected{{end}}>已到期</option>
+      <option value="frozen" {{if eq .Status "frozen"}}selected{{end}}>已冻结</option>
+      <option value="banned" {{if eq .Status "banned"}}selected{{end}}>已封禁</option>
+    </select></label>
+    <label>在线状态<select name="presence">
+      <option value="">全部</option><option value="online" {{if eq .Presence "online"}}selected{{end}}>在线</option><option value="offline" {{if eq .Presence "offline"}}selected{{end}}>无在线会话</option>
+    </select></label>
+    <button type="submit" class="primary">查询</button><a href="/admin/accounts">重置</a>
+  </form>
+  <div class="table-scroll"><table>
+    <thead><tr><th>账号</th><th>账号状态</th><th>连接状态</th><th>套餐</th><th>到期</th><th>绑定 / 上限</th><th>通道</th><th>最近登录</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Accounts}}
+      <tr>
+        <td><b>{{.Username}}</b>{{if .Note}}<div class="dim tiny">{{.Note}}</div>{{end}}</td>
+        <td><span class="tag {{if eq .DisplayStatus "active"}}ok{{else if eq .DisplayStatus "frozen"}}dry{{else}}bad{{end}}">{{label .DisplayStatus}}</span></td>
+        <td>{{if .Online}}<a href="/admin/online?q={{.Username}}"><span class="tag ok">在线 · {{.Online}}</span></a>{{else}}<span class="tag off">无在线会话</span>{{end}}<div class="dim tiny">最近心跳 {{ts .LastBeat}}</div></td>
+        <td>{{label .Plan}}</td>
+        <td class="dim nowrap">{{deadline .ExpireAt}}</td>
+        <td>{{.BoundDevices}} / {{if gt .MaxDevices 0}}{{.MaxDevices}}{{else}}不限{{end}}{{if .PinnedBuild}}<div class="dim tiny">锁定 {{.PinnedBuild}}</div>{{end}}</td>
+        <td class="dim">{{label .BuildChannel}}</td>
+        <td class="dim">{{ts .LastLoginAt}}</td>
+        <td class="actions">
+          <form method="post" action="/admin/accounts/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="username" value="{{.Username}}">
+            <button name="op" value="freeze">冻结</button>
+            <button name="op" value="activate">恢复</button>
+            <button name="op" value="ban" class="danger" onclick="return confirm('封禁此账号并注销其会话？')">封禁</button>
+            <button name="op" value="kick" onclick="return confirm('注销此账号的全部有效会话？用户可以重新登录。')">踢下线</button>
+          </form>
+          <form method="post" action="/admin/accounts/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="username" value="{{.Username}}">
+            <input name="days" type="number" value="30" min="1" max="36500" class="mini" aria-label="延期天数">
+            <button name="op" value="extend">延期</button>
+          </form>
+          <form method="post" action="/admin/accounts/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="username" value="{{.Username}}">
+            <button name="op" value="resetpass">重置密码</button>
+            <button name="op" value="unbind">解绑设备</button>
+            <button name="op" value="unban">解封</button>
+          </form>
+          <form method="post" action="/admin/accounts/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="username" value="{{.Username}}">
+            <input name="version" placeholder="锁定版本" class="mini">
+            <button name="op" value="pin">锁定</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="9" class="empty">没有符合条件的账号，请调整筛选或新建账号。</td></tr>{{end}}
+    </tbody>
+  </table></div>
+</section>
+{{end}}

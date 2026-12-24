@@ -1,0 +1,20 @@
+{{define "audit"}}
+<section class="card">
+  <h2>操作日志</h2>
+  <table>
+    <thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>目标</th><th>详情</th><th>IP</th></tr></thead>
+    <tbody>
+    {{range .Audit}}
+      <tr>
+        <td class="dim">{{ts .TS}}</td>
+        <td>{{.Actor}}</td>
+        <td>{{label .Action}}<div class="dim tiny mono">{{.Action}}</div></td>
+        <td>{{.Target}}</td>
+        <td class="dim">{{.Detail}}</td>
+        <td class="dim">{{.IP}}</td>
+      </tr>
+    {{else}}<tr><td colspan="6" class="dim">暂无</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

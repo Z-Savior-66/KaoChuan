@@ -1,0 +1,53 @@
+{{define "layout"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{.CSRF}}">
+<title>{{.Title}} · 授权服务台</title>
+<link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="mark">◆</span> 授权服务台</div>
+    <nav>
+      <a href="/admin" class="{{if eq .Page "home"}}on{{end}}">概览</a>
+      <a href="/admin/online" class="{{if eq .Page "online"}}on{{end}}">在线与会话</a>
+      <a href="/admin/accounts" class="{{if eq .Page "accounts"}}on{{end}}">账号管理</a>
+      <a href="/admin/builds" class="{{if eq .Page "builds"}}on{{end}}">版本下发</a>
+      <a href="/admin/models" class="{{if eq .Page "models"}}on{{end}}">模型授权</a>
+      <a href="/admin/vendors" class="{{if eq .Page "vendors"}}on{{end}}">模型商</a>
+      <a href="/admin/rules" class="{{if eq .Page "rules"}}on{{end}}">惩罚规则</a>
+      <a href="/admin/telemetry" class="{{if eq .Page "telemetry"}}on{{end}}">客户端事件</a>
+      <a href="/admin/punish" class="{{if eq .Page "punish"}}on{{end}}">指令与回执</a>
+      <a href="/admin/bans" class="{{if eq .Page "bans"}}on{{end}}">封禁管理</a>
+      <a href="/admin/audit" class="{{if eq .Page "audit"}}on{{end}}">操作日志</a>
+      <a href="/admin/settings" class="{{if eq .Page "settings"}}on{{end}}">设置</a>
+    </nav>
+    <div class="side-foot">{{.Admin}} · <a href="/admin/logout">退出</a></div>
+  </aside>
+  <main>
+    <header><h1>{{.Title}}</h1><span class="live">{{.PublicHost}}</span><span class="dim tiny">北京时间 {{ts .RenderedAt}}</span></header>
+    {{if .Msg}}<div class="flash ok">{{.Msg}}</div>{{end}}
+    {{if .ErrMsg}}<div class="flash bad">{{.ErrMsg}}</div>{{end}}
+    {{.Content}}
+  </main>
+</div>
+{{if .AutoRefresh}}<script>
+(() => {
+  const refresh = () => { const u = new URL(location.href); u.searchParams.delete('m'); u.searchParams.delete('e'); location.replace(u.href); };
+  document.querySelector('[data-refresh]')?.addEventListener('click', refresh);
+  const auto = document.querySelector('[data-auto-refresh]');
+  if (auto) auto.checked = sessionStorage.getItem('admin-auto-refresh') !== 'off';
+  auto?.addEventListener('change', () => sessionStorage.setItem('admin-auto-refresh', auto.checked ? 'on' : 'off'));
+  let editing = false;
+  document.querySelectorAll('form[method="get"] input, form[method="get"] select').forEach(el => {
+    el.addEventListener('input', () => { editing = true; });
+    el.addEventListener('change', () => { editing = true; });
+  });
+  setInterval(() => { if (auto?.checked && !editing && !document.hidden && !document.querySelector('details[open]') && !document.activeElement?.closest('form')) refresh(); }, 30000);
+})();
+</script>{{end}}
+</body>
+</html>{{end}}

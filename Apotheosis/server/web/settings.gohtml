@@ -1,0 +1,38 @@
+{{define "settings"}}
+<section class="card">
+  <h2>管理员口令</h2>
+  <form class="grid" method="post" action="/admin/settings/action">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="op" value="password">
+    <label>原口令<input type="password" name="old" required></label>
+    <label>新口令（≥8 位）<input type="password" name="new" required></label>
+    <button class="primary" type="submit">更新口令</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>运行参数</h2>
+  <form class="grid" method="post" action="/admin/settings/action">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="op" value="policy">
+    <label>模型密钥有效期（小时，0=不限）<input name="ttl" type="number" value="{{.KeyTTL}}" min="0" max="720"></label>
+    <label>会话有效期（秒，至少 600）<input name="session" type="number" value="{{.SessionTTL}}" min="600" max="86400"></label>
+    <label>最低客户端构建号（空=不限，如 20261209-v3）<input name="min_client_build" type="text" value="{{.MinClientBuild}}" placeholder="留空表示不限制旧版"></label>
+    <p class="muted tiny">主程序每 30 分钟复核一次；明确封禁/吊销会立即失效，当前不支持离线使用。</p>
+    <button class="primary" type="submit">保存</button>
+  </form>
+  <p class="muted tiny">监听：<code>{{.Listen}}</code>　对外地址：<code>{{.PublicHost}}</code>　数据目录：<code>{{.DataDir}}</code>　上传上限：{{.MaxUploadMB}} MB</p>
+</section>
+
+<section class="card">
+  <h2>响应签名密钥（ECDSA P-256）</h2>
+  <p class="muted tiny">公钥编入客户端。为避免现有用户断线，在线切换暂不可用；轮换需要先准备兼容版本。</p>
+  <p class="mono" style="word-break:break-all;color:#dcd7ca">响应验签公钥：{{.RespPub}}</p>
+</section>
+
+<section class="card">
+  <h2>清单签名公钥（Ed25519）</h2>
+  <p class="mono" style="word-break:break-all;color:#dcd7ca">版本清单公钥：{{.SignPub}}</p>
+  <p class="muted tiny">模型商数量：{{.Vendors}}</p>
+</section>
+{{end}}

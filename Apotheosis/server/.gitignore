@@ -1,0 +1,6 @@
+# 构建产物与运行数据
+dist/
+data/
+*.exe
+run.out.log
+run.err.log

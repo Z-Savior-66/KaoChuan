@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WindowsPerformanceRecorder Version="1.0" Author="Apotheosis diagnostics">
+  <Profiles>
+    <SystemCollector Id="NdiRootCollector" Name="NDI root cause CPU and faults">
+      <BufferSize Value="256"/>
+      <Buffers Value="128"/>
+    </SystemCollector>
+    <EventCollector Id="NdiGraphicsCollector" Name="NDI root cause graphics">
+      <BufferSize Value="256"/>
+      <Buffers Value="128"/>
+    </EventCollector>
+    <SystemProvider Id="NdiRootProvider">
+      <Keywords>
+        <Keyword Value="ProcessThread"/>
+        <Keyword Value="CSwitch"/>
+        <Keyword Value="ReadyThread"/>
+        <Keyword Value="ThreadPriority"/>
+        <Keyword Value="DPC"/>
+        <Keyword Value="Interrupt"/>
+        <Keyword Value="HardFaults"/>
+        <Keyword Value="DiskIO"/>
+        <Keyword Value="DiskIOInit"/>
+      </Keywords>
+    </SystemProvider>
+    <EventProvider Id="NdiDxg" Name="Microsoft-Windows-DxgKrnl" Level="5" NonPagedMemory="true">
+      <Keywords><Keyword Value="0x277"/></Keywords>
+      <CaptureStateOnStart><Keyword Value="0x277"/></CaptureStateOnStart>
+      <CaptureStateOnSave><Keyword Value="0x277"/></CaptureStateOnSave>
+    </EventProvider>
+    <EventProvider Id="NdiDxgi" Name="Microsoft-Windows-DXGI" Level="6">
+      <Keywords><Keyword Value="0xf"/></Keywords>
+    </EventProvider>
+    <EventProvider Id="NdiD3d" Name="Microsoft-Windows-Direct3D11" Level="6">
+      <Keywords><Keyword Value="0xf"/></Keywords>
+    </EventProvider>
+    <EventProvider Id="NdiDwm" Name="Microsoft-Windows-Dwm-Core" Level="6">
+      <Keywords><Keyword Value="0x1ffff"/></Keywords>
+    </EventProvider>
+    <EventProvider Id="NdiWin32k" Name="Microsoft-Windows-Win32k" Level="5">
+      <Keywords><Keyword Value="0x42e3000"/></Keywords>
+    </EventProvider>
+    <Profile Id="NdiRoot.Light.File" Name="NdiRoot" Description="CPU scheduling, faults and disk waits; GPU profiles added by collector" DetailLevel="Light" LoggingMode="File">
+      <Collectors>
+        <SystemCollectorId Value="NdiRootCollector">
+          <SystemProviderId Value="NdiRootProvider"/>
+        </SystemCollectorId>
+        <EventCollectorId Value="NdiGraphicsCollector">
+          <EventProviders>
+            <EventProviderId Value="NdiDxg"/>
+            <EventProviderId Value="NdiDxgi"/>
+            <EventProviderId Value="NdiD3d"/>
+            <EventProviderId Value="NdiDwm"/>
+            <EventProviderId Value="NdiWin32k"/>
+          </EventProviders>
+        </EventCollectorId>
+      </Collectors>
+    </Profile>
+  </Profiles>
+</WindowsPerformanceRecorder>

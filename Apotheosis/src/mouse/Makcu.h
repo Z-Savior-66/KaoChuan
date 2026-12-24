@@ -1,0 +1,45 @@
+#ifndef MAKCU_CONNECTION_H
+#define MAKCU_CONNECTION_H
+
+#include <string>
+#include <atomic>
+#include <mutex>
+#include <array>
+
+#include "../modules/makcu/include/makcu.h"
+
+class MakcuConnection
+{
+public:
+    MakcuConnection(const std::string& port, unsigned int baud_rate);
+    ~MakcuConnection();
+
+    bool isOpen() const;
+
+    void click(int button);
+    void press(int button);
+    void release(int button);
+    void move(int x, int y);
+    void wheel(int delta);
+    bool maskPhysicalButton(int button, bool enabled);
+    bool maskPhysicalAxis(int axis, bool enabled);
+
+    bool aiming_active;
+    bool shooting_active;
+    bool zooming_active;
+    bool middle_active;
+    bool side1_active;
+    bool side2_active;
+
+private:
+    void onButtonCallback(makcu::MouseButton button, bool pressed);
+
+private:
+    makcu::Device device_;
+    std::atomic<bool> is_open_;
+    std::mutex write_mutex_;
+    std::array<bool,6> ownedMasks_{};
+    std::array<bool,2> ownedAxisMasks_{};
+};
+
+#endif // MAKCU_CONNECTION_H

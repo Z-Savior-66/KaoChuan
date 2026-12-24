@@ -1,0 +1,48 @@
+{{define "builds"}}
+<section class="card">
+  <h2>发布新版本</h2>
+  <form class="grid" method="post" action="/admin/builds/upload" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="wide">客户端 exe<input type="file" name="exe" accept=".exe" required></label>
+    <label>版本号<input name="version" placeholder="例如 2.0.4" required></label>
+    <label>通道
+      <select name="channel">
+        <option value="stable" selected>稳定版</option>
+        <option value="beta">测试版</option>
+        <option value="archive">历史版</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="force"> 强制升级</label>
+    <label class="wide">更新说明<input name="notes" placeholder="这次改了什么"></label>
+    <button class="primary" type="submit">上传并发布</button>
+  </form>
+  <p class="muted tiny">上传后服务端计算 SHA-256、用 Ed25519 签署清单，客户端下载后校验签名与哈希；版本号由你手工填写，客户端只按服务端下发的清单切换。</p>
+</section>
+
+<section class="card">
+  <h2>已发布版本</h2>
+  <table>
+    <thead><tr><th>版本</th><th>通道</th><th>大小</th><th>SHA-256</th><th>发布时间</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Builds}}
+      <tr>
+        <td><b>{{.Version}}</b>{{if .Force}} <span class="tag bad">强制</span>{{end}}
+          {{if .Notes}}<div class="dim tiny">{{.Notes}}</div>{{end}}</td>
+        <td>{{label .Channel}}</td>
+        <td class="dim">{{mb .Size}}</td>
+        <td class="dim mono">{{short .SHA256}}</td>
+        <td class="dim">{{ts .PublishedAt}}</td>
+        <td><span class="tag {{if eq .Status "active"}}ok{{else}}off{{end}}">{{if eq .Status "active"}}已上架{{else}}{{label .Status}}{{end}}</span></td>
+        <td class="actions">
+          <form method="post" action="/admin/builds/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            {{if eq .Status "active"}}<button name="op" value="retire">下架</button>{{else}}<button name="op" value="activate">上架</button>{{end}}
+            <button name="op" value="delete" class="danger">删除</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="7" class="dim">还没有发布任何版本</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

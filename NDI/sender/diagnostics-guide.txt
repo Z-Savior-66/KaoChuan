@@ -1,0 +1,156 @@
+Apotheosis NDI 发射器 MODE-20261014-8（双发送模式，黑金界面）
+
+顶部模式按钮：停止发送后选择“小缓存 · 固定节拍”或“最新帧 · 即到即发”，再开始发送。
+小缓存保留 PACE-7 的3帧有序缓冲和固定发送节拍，无新帧时重发上一帧。
+最新帧使用到帧事件唤醒发送，仅保留1张最新待发帧；不做固定时刻采样、不主动重发。
+最新帧的 FPS 为 NDI 标称元数据，不是实际限速。若要锁游戏165，应在游戏中设置帧率。
+界面分开显示总发送、新帧、重复帧与平均发送等待；切换模式后清空上次指标。
+session.json 的 send_pacing / latest_frame / send_queue_capacity 明确标记模式；CLI 用 --latest-frame。
+queue_wait_avg 为新帧准备好到提交的平均等待；capture_to_send_avg 包含读回与等待，均不含网络/接收端。
+界面复用 Apotheosis 主题，Qt运行库随环境包分发，旧设置和已应用的DPAPI密钥保持兼容。
+
+新增分阶段诊断：dxgi_release、dxgi_acquire（请求超时、进入/退出QPC、源更新时间、CPU周期）、
+gpu_submit（复制提交、Signal、Flush）、gpu_wake_detail、readback_map_enter。
+session.json 的 qpc_anchor/qpc_anchor_ms/qpc_frequency 将日志与 PresentMon 原始QPCTime对齐；
+utc_anchor_filetime用于系统ETW时间对齐，qpc_anchor_uncertainty_ms报告标定区间。
+--acquire-only --capture-only 仅获取桌面图像资源，不复制ROI、读回、转色或发送视频。
+--trace-gpu-all 每帧GPU计时；--no-stage-trace 关闭新增阶段事件，可检查测量开销。
+environment/collect-root-trace.ps1 采集25秒CPU调度、硬缺页、GPU/DWM/DXGI系统跟踪。
+脚本要求游戏和一个发送器已经运行，保留其他WPR记录，不启动或关闭用户程序。
+capture_processes仅说明进程存在，不能证明OBS/FNSender等正在采集；page_fault_count包括软缺页。
+发送进程内的清单仅覆盖该进程可见范围；未列出不能证明其他采集器没运行。完整主机快照见系统跟踪manifest。
+
+采集/读回线程注册 MMCSS Capture，提交线程注册 Distribution；日志写入线程为 BelowNormal。
+只改变本程序运行期间的线程调度，退出时撤回；不修改全局系统配置或游戏/显卡设置。
+live.json 的 thread_scheduling 和 scheduler_* 事件报告实际注册是否成功及错误码；失败回退到 AboveNormal。
+--normal-scheduling 是原普通线程调度对照。copy_cpu_cycles/cycles_valid 记录转色或复制所耗线程CPU周期，
+可与墙钟 convert_ms/copy_only_ms 比较；周期数不是毫秒，不能直接按固定CPU频率换算。
+
+小缓存模式使用固定相位的发送时钟：目标165时每约6.06ms提交一次画面；最多暂存3帧已读回画面，按顺序发送。
+240Hz桌面上165fps游戏会出现约4/8ms交替到帧；单帧“最新画面”取样会额外覆盖新帧，本版的有限缓冲吸收这种差异。
+队列满时丢最旧待发帧；发送停顿后丢弃积压过久的画面。缓冲不会无限增长，真实新帧仍单独统计。
+新画面到达不会重置时钟；无新画面时重发上一帧，移除原有50ms静默。
+fresh/capture 只计算新画面；repeat与总send分开。源画面低于165时，总输出可以保持165，但不同画面仍不足165。
+send_missed_slots明确记录超过一帧周期的线程/NDI延误；不突发补发过时画面。线程停顿或网络阻塞仍可能影响输出。
+--test-pattern --pattern-fps 2 --fps 165 可独立验证“2fps输入→165fps总输出”；仅诊断参数，不修改游戏配置。
+--test-pattern --pattern-refresh 240 --fps 165 模拟刷新量化后的交替到帧，检查新画面是否被发送环节额外覆盖。
+
+默认：单设备 ROI 直接复制到 staging，不经过跨设备共享纹理或第二次 GPU 复制。
+DXGI/D3D 调用同步，CPU 转换在锁外执行；无待读帧时等待更新，有待读帧时短轮询。
+--split-capture 保留 LOG-20261013-1 的双设备共享 ROI 路径作为对照。
+
+本版保留 CPU SSE2 UYVY 和分阶段跟踪，发送策略可切换。实时读取 live.json 可查看约一秒窗口
+的新帧/重发/合并/丢弃率与延迟；同一时刻的系统信息在 system.jsonl。正常运行会持续刷新，
+无需先停止发送；不要同时启动另一份发射端或纯采集自检。Codex 可用 watch_diagnostics.py
+读取当前会话，无需用户操作电脑以外的额外配置。
+
+capture_setup        源格式、显示与ROI尺寸、裁剪位置、原始读回/NDI输入字节量、接口及转色位置；direct_readback/split_devices 标识实际路径。
+gpu_capture_sample   仅双设备对照路径：每16帧采样采集设备的ROI复制/转色GPU时间；直接读回路径的 gpu_work_ms 覆盖 ROI 复制（及可选GPU转色），不含之前排队。
+roi_gpu_avg          采集设备GPU区间均值，与原 gpu_work_avg（读回设备staging复制）区分。
+roi_handoff.*_ms     共享纹理所有权等待、复制提交、Flush的CPU调用时间。
+readback.before_map_ms 取得DXGI画面到开始Map的时间，含GPU排队、完成通知和线程等待；双设备对照还含共享区域交接。
+since_staging_submit_ms 提交读回复制后的CPU墙钟等待，含GPU调度与唤醒，不等于纯GPU运算。
+copy_only_ms / unmap_ms CPU转换/复制和Unmap分开计时；convert_ms是其中的转色部分。finalize_lock_ms 是转换后重新取得 API 锁的等待。
+send*.ndi_fourcc / input_bytes / stride 当前NDI原始输入格式和大小，不能当作网络压缩后的码率。
+field_overflow       单事件字段超出容量的计数，正常应为0；字段不再被静默截断。
+live_write_errors    实时快照发布失败次数；原始事件和系统日志仍独立保存。
+GPU时间戳区间仍可能包含区间内的GPU抢占，不把其视作不受负载影响的纯算法时间。
+NDI异步API包含对上一帧的同步，call_ms不能单独拆分编码/网络耗时；本版没有虚构内部编码时间。
+
+本版默认单 GPU 设备：DXGI/D3D 调用同步，ROI 直接复制到读回纹理。
+有待读帧时使用不阻塞的取帧查询，未取到时用高精度计时器短暂等待；
+无待读帧时等待桌面更新（最多4ms）。CPU SSE2 转色释放 API 锁，
+四个GPU槽位吸收短时抖动，新提交唤醒读回线程，仍交付最新完成帧。
+这是采集流程调整，真实1080p游戏是否达到240新帧仍以回测日志为准。
+
+此版在 EXE 清单中声明 PerMonitorV2，修复 Windows 10 下系统 DPI 感知进程
+调用 DuplicateOutput1 返回 0x887A0004 的问题。界面和命令行共用此声明。
+启动日志应显示 DPI: process=2 thread=2 per_monitor_v2=1，以及
+DuplicateOutput1 BGRA8/RGBA8 hr=0x0 和 API=DuplicateOutput1。
+接口成功不代表已验证 240 个新帧；capture/fresh 仍单独记录真实帧数。
+
+CPU 转色增加一倍 GPU->CPU 读回量：416×416 为692224字节；发送仍为346112字节
+UYVY。这是把GPU调度压力移至CPU的取舍，未保证实际游戏会改善或达到240。
+GPU 完成后直接 Map 的修复保留。旧接收端可直接接收，无需更换。
+
+1. 使用桌面原目录中的 ndi_sender.exe（以管理员身份运行），确认界面版本是 MODE-20261014-8。
+2. 本轮选择 DXGI UYVY（CPU 转色）、区域 416、目标 165fps；保留原来的源名、IP 和密钥。
+3. 接收电脑照常连接，点击“开始发送”。请不要用“纯采集自检”代替发送测试。
+4. 切回游戏，保持平时会掉帧的分辨率、画质，在实战或训练场连续运动 2～3 分钟。
+   前 20 秒作为切回游戏的缓冲；过程中保持游戏设置和发射端设置不变。
+   ToDesk 可保持运行。不要同时启动另一份发射端或额外录屏。
+5. 回到发射端点“停止”，等出现“Detailed trace saved successfully”和“已停止”。
+6. 双击 collect-logs.cmd。把同目录生成的 NDI-diagnostics-日期时间.zip 发回即可。
+   若不方便发文件，告诉 Codex“测试结束”，同一台电脑上可直接读取。
+   默认只打包最新会话；旧日志保留，需要全部会话时手动使用脚本的 -AllSessions 参数。
+
+每次启动会新建 logs\日期-时间-进程号，不覆盖已有日志。
+不要只复制界面最后几行。完整日志包含：
+session.json       实际配置、版本、系统、CPU、测量范围。
+events.jsonl       每帧编号、采集/读回/发布/取出/提交、每次丢帧和等待。
+system.jsonl       每秒前台进程、CPU/线程CPU、GPU负载/频率/功耗/温度、网卡状态、日志开销。
+performance.log    每两秒可读汇总、连接/重建/错误信息和实际DXGI模式。
+summary.json       停止后各事件总数和耗时分位数；trace_dropped 应为0，io_failed 应为false。
+
+日志不保存屏幕图像、像素内容、游戏账号、共享密钥或完整注册表。
+会记录前台程序文件名、设备型号和本程序路径，便于核对环境。
+
+测量含义（分析时必须区分）：
+acquire.accumulated   DXGI 累积更新；大于1表示之前更新合并，无法恢复中间帧。
+acquire.lock_ms       等待采集槽状态锁；旧流程还包含共用DXGI/context锁。
+acquire.call_ms       AcquireNextFrame 调用本身，包含等待新画面的时间，不是CPU工作耗时。
+acquire.enqueue_ms   从获得纹理到提交GPU拷贝/Signal/Flush。
+source_age_ms        DXGI最后更新时间到获取时间，非游戏渲染延迟。
+source_gap_ms        两次所获DXGI更新时间之差，首帧为-1（未知）。
+readback.readback_ms  取到DXGI纹理至CPU像素可用，含GPU排队、完成通知和线程唤醒。
+readback.gpu_work_ms  每16帧采样；独立设备流程只计读回设备的staging复制，不含前段转色。
+                     旧流程包含ROI裁剪/转色；两者范围不同。-1为无有效查询。
+roi_handoff          取帧设备提交裁剪/转色并交出共享小区域的CPU调用耗时。
+wait_roi             读回设备获取区域所有权的时间；acquired=0为超时，不能只检查HRESULT符号。
+readback_submit      读回设备提交staging复制和完成fence的CPU调用耗时。
+queue_delay_ms       从取得画面到读回线程开始获取共享区域的等待；包含提交/调度。
+readback.map_ms       Map耗时；新版在GPU fence完成后允许Map完成剩余驱动处理。
+readback.map_flags    0=GPU fence完成后的直接Map；0x100000=兼容/旧版非阻塞Map。
+readback.pixel_bytes  实际CPU帧大小；416x416 UYVY为346112字节，RGB为692224字节。
+readback.transfer_bytes 实际读回有效字节量；CPU转色时为RGB大小，区别于NDI输出大小。
+readback.convert_ms   直接从映射纹理转为UYVY的CPU时间，copy_ms包含该转换和Unmap。
+color_conversion     session字段：cpu_sse2 / gpu / none。
+acquire.source_format 每次DXGI实际纹理格式；87=BGRA8，28=RGBA8，变更会重建采集。
+readback.row_pitch    驱动分配的每行跨度，可能大于有效像素行长。
+gpu_ready_race       GPU恰在读取检查与等待检查之间完成，立即重试，不额外休眠。
+wait_cpu_buffer      CPU缓冲仍被发送线程占用时的等待，与GPU完成等待分开统计。
+map_busy             兼容/旧版非阻塞Map返回未就绪。
+readback.copy_ms      CPU复制及Unmap时间。
+drop_readback        较新的读回已完成，按原有低延迟策略跳过较旧的GPU槽。
+drop_mailbox         新的CPU帧覆盖尚未被发送线程取走的帧。
+drop_pending         发送线程已经取走但尚未提交的帧被新帧替代；通常结合限帧等待分析。
+discard_*            断连、采集重建或停止时清理，不当作稳态性能损失。
+send_fresh           一个新的采集编号提交给NDI。
+send_repeat          重发相同采集编号，总send FPS含这些帧。
+send*.call_ms        NDI异步API调用耗时（可能等待上一帧），不是网络或解码总延迟。
+ready_to_send_ms     CPU像素已备妥至开始NDI调用的等待。
+capture_to_send_ms   获取DXGI纹理至开始NDI调用的耗时。
+previous_buffer_age_ms 上一NDI异步缓冲被释放时距离其采集的时间；不能当作实际网络延迟。
+wait_send.reason     1=新帧等待发送额度；2=等待新帧或旧帧重发；3=尚无图像。
+wait_send.wake       0=停止；1=定时器；2=新帧事件。
+wait_*.wake          普通双事件等待中0=停止、1=目标事件、258=超时。
+wait_gpu.wake        0=停止、1=GPU完成、2=新区域提交、258=超时。
+oversleep_ms         定时器晚于请求期限的唤醒时间；不能单独归因于CPU繁忙。
+epoch + frame        采集重建会增加epoch，frame重新计数；跨次测试还需session。
+sender_cpu_cores     进程占用的逻辑核数，1.0表示约占满一个逻辑核。
+threads[].cpu_ms     每线程上一采样区间的CPU时间；thread_*事件标明三个工作线程。
+network              整张网卡的流量/错误计数，包含ToDesk等其他进程，不能直接视为NDI流量。
+gpus                 NVML按设备索引列出，可据实际型号识别；无权限/不支持显示null或错误码。
+gpus[].vram_*        NVML显存总量/占用/空闲MiB及状态码；区别于memory_busy_percent带宽忙碌度。
+memory_load_percent  物理内存占用百分比；available_memory_mb为Windows可用物理内存MiB。
+commit_*             Windows系统已提交/提交上限MiB；结合物理内存判断压力，不单独证明换页。
+trace_enqueue_*      工作线程把事件写入内存队列的开销；不包含后台格式化/写盘CPU开销。
+
+后台每250ms批量落盘，正常停止后保证排空。强制杀进程可能缺失末尾约一批日志；磁盘故障例外。
+summary分位数使用0.05ms桶上界；精确逐事件数值以events.jsonl为准。
+不能将本次发送端日志当成接收端解码/处理的新帧率，也不能测双机端到端延迟。
+采集不限速，最多3帧已读回画面按顺序进入目标发送时隙，无新画面时重发；新帧、重发和漏过发送时隙分别记账。
+命令行默认CPU UYVY；--cpu-uyvy选CPU向量转色，--gpu-uyvy选旧GPU转色。
+--rgb用于RGB对照，--polling-readback用于旧版读回策略对照。
+--legacy-capture 可对照此前共用设备上下文、短周期轮询的取帧流程。
+不支持GPU fence的设备自动沿用非阻塞Map兼容路径，不执行未完成GPU工作的阻塞Map。

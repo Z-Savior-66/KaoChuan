@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document Version="2">
+  <Protection InputFileName="..\build\bh-agent.exe" Options="1381888" CheckKernelDebugger="false" VMCodeSectionName=".bhvm" VMExecutorCount="3" OutputFileName="..\build\bh-agent.protected.exe">
+    <Folders/>
+    <Procedures>
+      <Procedure MapAddress="VMProtectMarker &quot;apply&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;pull&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;post_ack&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;ack&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+      <Procedure MapAddress="VMProtectMarker &quot;ensure&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+      <Procedure MapAddress="VMProtectMarker &quot;restore&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+      <Procedure MapAddress="VMProtectMarker &quot;daemon&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+    </Procedures>
+    <Messages/>
+  </Protection>
+  <DLLBox/>
+  <Script IncludedInCompilation="true"><![CDATA[
+function OnBeforeCompilation()
+    local p = ProjectOption
+    if p == nil then error("VMProtect ProjectOption API unavailable") end
+    -- Import protection + memory protection + resource protection + debugger check
+    -- + strip debug info. No packing: the agent is a long-running process whose
+    -- mapped image must stay compatible with the WinDivert driver callbacks.
+    local options = p.ImportProtection + p.MemoryProtection + p.ResourceProtection + p.CheckDebugger + p.StripDebugInfo
+    if p.CETCompat then options = options + p.CETCompat end
+    if vmprotect.core():options() ~= options then error("Protection options differ from the audited project") end
+    print("bh-agent: Ultra virtualization for apply/pull/post_ack, mutation for the rest")
+end
+]]></Script>
+</Document>

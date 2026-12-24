@@ -1,0 +1,77 @@
+## P&A PRO 系统与连接 ​
+## 运行模式 ​
+命令 | 说明 | 
+.mode() | 查询当前模式 | 
+.mode(0) | 切换到默认透明透传模式 | 
+.mode(1) | 切换到控制模式，允许串口控制 HID 输出 | 
+常见返回：
+textTX: .mode()
+RX: passthrough
+TX: .mode(1)
+RX: debug_control
+TX: .mode(0)
+RX: passthrough
+切回 passthrough 时，本次软件控制会结束，设备恢复透明透传。
+## 系统查询 ​
+## .version() ​
+查询固件版本：
+textTX: .version()
+RX: v1.0
+## .info() ​
+查询基础运行信息：
+textTX: .info()
+RX: version=v1.0 product=P&A model=2.0 link=hid_bridge mode=passthrough ...
+常见字段：
+字段 | 说明 | 
+version | 固件版本 | 
+product | 产品名称 | 
+model | 产品型号 | 
+link | 对外链路类型 | 
+mode | 当前运行模式 | 
+实际串口速率请使用 .baud() 查询。不同固件版本可能增加保留字段，集成方应按键值 解析已公开字段，并忽略未知字段，不依赖字段顺序。
+## .status() ​
+查询公开设备状态，适合工具界面显示连接概况：
+textTX: .status()
+RX: status=forwarding mode=passthrough pc=ready device=Logitech_G502 device_state=forwarding bridge=forwarding poll=1000hz reports=12345 forwarded=12340 drops=0 commands=12 errors=0 ...
+常见字段：
+字段 | 说明 | 
+status | 总体状态，例如 ready / forwarding / connecting / no_pc / no_device | 
+mode | 当前运行模式 | 
+pc | 电脑侧连接状态 | 
+device | 物理设备名称；没有名称时可返回 VID:PID 或 none | 
+device_state | 物理设备侧状态，例如 ready / forwarding / enumerating / disconnected / error | 
+bridge | 透明桥接状态 | 
+poll | 当前设备报告的轮询频率上限，例如 125hz / 500hz / 1000hz / 2000hz / 4000hz / 8000hz / unknown | 
+reports | 累计接收的输入报告数量 | 
+forwarded | 累计转发到电脑的报告数量 | 
+drops | 未成功转发的报告数量 | 
+commands | 设备已接受并处理的控制命令累计数量 | 
+errors | 运行错误累计数量 | 
+.status() 返回累计概况，不用于精确测量延迟或瞬时回报率。不同固件版本可能增加 保留字段，集成方应忽略未知字段。屏幕上的速率如何理解，见 指示灯与屏幕状态。
+## 回显与波特率 ​
+## .echo() / .echo(N) ​
+查询或设置兼容回显状态：
+textTX: .echo()
+RX: 0
+TX: .echo(1)
+RX: echo(1)
+TX: .move(10,0)
+ -> 成功时保持静默
+TX: .echo(0) -> 关闭兼容状态，本条成功时静默
+参数 | 说明 | 
+1 | 设置兼容回显状态；.echo(1) 本身返回 echo(1) | 
+0 | 关闭兼容回显状态，也是默认值；本条设置成功时不返回内容 | 
+当前产品控制通道中，普通文本、P&A 1.0 兼容帧和 Compact Binary 的控制类命令成功时 都保持静默，.echo(1) 不会把这种静默变成 USB 完成 ACK。查询及模式、波特率等握手 仍按各自定义返回文本；失败始终返回 ERR ...。
+## .baud() / .baud(rate) ​
+查询或切换串口波特率：
+textTX: .baud()
+RX: 115200
+TX: .baud(1000000)
+RX: 1000000 switching
+设备确认后约 0.5 秒切到新波特率。主机需要同步修改串口波特率并发送有效命令；如果 15 秒内没有成功通信，设备会自动恢复到 115200。
+支持的速率为 115200 / 500000 / 1000000 / 2000000 / 4000000 / 8000000。 切换响应在原速率发送；延时从设备接受请求时计算。切换期间不要再发送其他命令。 改好主机速率后，用 .version() 或 .baud() 完成一次有效通信来确认；乱码、残帧和 错误命令不构成确认。.baud() 返回当前已生效的速率，等待切换时仍返回原速率。
+请求当前速率只返回该速率，不带 switching。不支持的速率返回 ERR baud_unsupported； 切换或升级占用串口时返回 ERR baud_busy。确认成功后保持该速率直到再次切换或设备重启； 此设置不跨设备重启保存。15 秒回退只针对尚未确认的切换，不是持续的空闲断线计时器。 8M 是串口通信档位，不代表 USB 报告频率、命令处理量或升级耗时按比例增长。 准备使用官方升级工具时，先恢复 115200 并关闭控制程序的串口连接；设备重启也会恢复默认速率。
+pythonprint(query(ser, ".baud(1000000)"))
+time.sleep(0.6)
+ser.baudrate = 1000000
+print(query(ser, ".version()"))

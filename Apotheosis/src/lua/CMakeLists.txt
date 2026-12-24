@@ -1,0 +1,8 @@
+enable_language(C)
+set(LUA51_ROOT "${CMAKE_CURRENT_LIST_DIR}/../modules/lua-5.1.5/src")
+file(GLOB LUA51_SOURCES CONFIGURE_DEPENDS "${LUA51_ROOT}/*.c")
+list(REMOVE_ITEM LUA51_SOURCES "${LUA51_ROOT}/lua.c" "${LUA51_ROOT}/luac.c" "${LUA51_ROOT}/print.c")
+add_library(apotheosis_lua51 STATIC ${LUA51_SOURCES})
+set_target_properties(apotheosis_lua51 PROPERTIES AUTOMOC OFF C_STANDARD 11)
+target_include_directories(apotheosis_lua51 PUBLIC "${LUA51_ROOT}")
+target_compile_definitions(apotheosis_lua51 PRIVATE _CRT_SECURE_NO_WARNINGS)

@@ -1,0 +1,24 @@
+{{define "telemetry"}}
+<section class="card">
+  <h2>客户端事件（最近 200 条）</h2>
+  <table>
+    <thead><tr><th>时间</th><th>账号</th><th>机器码</th><th>事件</th><th>等级</th><th>特征位</th><th>命中动作</th><th>IP</th></tr></thead>
+    <tbody>
+    {{range .Events}}
+      <tr>
+        <td class="dim">{{ts .TS}}</td>
+        <td>{{.Username}}</td>
+        <td class="dim mono" title="{{.HWID}}">{{short .HWID}}</td>
+        <td>{{label .Event}}<div class="dim tiny mono">{{.Event}}</div>{{if .Raw}}<details><summary>上报详情</summary><pre class="receipt">{{.Raw}}</pre></details>{{end}}</td>
+        <td>{{.Severity}}</td>
+        <td class="dim tiny">
+          {{range $k, $v := .Bits}}{{$k}}={{$v}} {{end}}
+        </td>
+        <td class="dim tiny">{{range .Actions}}{{.}}；{{end}}</td>
+        <td class="dim">{{.IP}}</td>
+      </tr>
+    {{else}}<tr><td colspan="8" class="dim">暂无上报</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

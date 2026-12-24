@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document Version="2">
+  <Protection InputFileName="D:\Kaochuan\Apotheosis\build\Apotheosis\Apotheosis.exe" Options="1381888" CheckKernelDebugger="false" VMCodeSectionName=".apth" VMExecutorCount="5" OutputFileName="D:\Kaochuan\Apotheosis\build\Apotheosis\Apotheosis_vmp.exe">
+    <Folders/>
+    <Procedures>
+      <Procedure MapAddress="VMProtectMarker &quot;gate_verify&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;session_verify&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;session_adopt&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;startup_gate&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;runtime_gate&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;runtime_watchdog&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;heartbeat_apply&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;envelope_open&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;model_key_fetch&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;model_decrypt&quot;" IncludedInCompilation="true" Options="1" CompilationType="2"/>
+      <Procedure MapAddress="VMProtectMarker &quot;output_mask&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+      <Procedure MapAddress="VMProtectMarker &quot;aim_gate&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+      <Procedure MapAddress="VMProtectMarker &quot;envelope_make&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+      <Procedure MapAddress="VMProtectMarker &quot;model_auth&quot;" IncludedInCompilation="true" Options="1" CompilationType="1"/>
+    </Procedures>
+    <Messages/>
+  </Protection>
+  <DLLBox/>
+  <Script IncludedInCompilation="true"><![CDATA[
+function OnBeforeCompilation()
+    local p = ProjectOption
+    if p == nil then error("VMProtect ProjectOption API unavailable") end
+    -- The application loads CUDA/TensorRT/Qt at runtime; packing breaks that
+    -- loader path on this host, so keep native loading and protect the
+    -- authorization gate, runtime integrity/anti-debug vault, and model crypto
+    -- by virtualization & mutation instead.
+    local options = p.ImportProtection + p.MemoryProtection + p.ResourceProtection + p.CheckDebugger + p.StripDebugInfo
+    if p.CETCompat then options = options + p.CETCompat end
+    if vmprotect.core():options() ~= options then error("Protection options differ from the audited project") end
+    print("Apotheosis: 10 Ultra + 4 Mutation markers (auth/vault/watchdog/anti-debug/aim-gate/model-crypto); native CUDA/Qt loading")
+end
+]]></Script>
+</Document>

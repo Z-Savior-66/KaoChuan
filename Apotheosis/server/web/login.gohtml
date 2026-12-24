@@ -1,0 +1,20 @@
+{{define "login"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>授权服务台 · 登录</title>
+<link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body class="login-body">
+<form class="login-card" method="post" action="/admin/login">
+  <div class="login-brand"><span class="mark">◆</span> 授权服务台</div>
+  <p class="muted">管理员登录</p>
+  {{if .Err}}<div class="flash bad">{{.Err}}</div>{{end}}
+  <label>管理员<input name="user" autocomplete="username" autofocus></label>
+  <label>口令<input name="pass" type="password" autocomplete="current-password"></label>
+  <button class="primary" type="submit">进入</button>
+  <p class="muted tiny">仅内网 / VPN 可访问</p>
+</form>
+</body>
+</html>{{end}}

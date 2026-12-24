@@ -1,0 +1,73 @@
+{{define "punish"}}
+<section class="card">
+  <h2>下发 P10 网络黑洞</h2>
+  <form class="grid" method="post" action="/admin/punish/issue">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>账号
+      <select name="username">
+        {{range .Accounts}}<option value="{{.Username}}">{{.Username}}</option>{{end}}
+      </select>
+    </label>
+    <label>机器码（可空 = 用已绑定设备）<input name="hwid" placeholder="留空自动取"></label>
+    <label>预设
+      <select name="preset">
+        <option value="net-hang">net-hang 全静默（默认）</option>
+        <option value="net-divert">net-divert 全流量 + DNS</option>
+        <option value="net-rst">net-rst 立刻重置</option>
+        <option value="net-drip">net-drip 弱网滴流</option>
+        <option value="net-empty">net-empty 空响应</option>
+        <option value="net-scope">net-scope 代理配置范围（不保证进程隔离）</option>
+      </select>
+    </label>
+    <label>有效期（小时，0=直到手动释放）<input name="ttl" type="number" value="72" min="0"></label>
+    <label class="wide">原因<input name="reason" placeholder="写进证据链"></label>
+    <button class="primary" type="submit">下发</button>
+  </form>
+  <p class="muted">提交只会创建服务端记录，不代表客户端收到或执行成功。未回执时，离线、未接收和执行异常无法仅凭此页面区分；收到回执也需要独立验证实际效果。</p>
+</section>
+
+<section class="card">
+  <h2>指令记录与原始回执</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>下发时间</th><th>账号</th><th>机器码</th><th>预设</th><th>端口</th><th>有效期</th><th>回执</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Punish}}
+      <tr>
+        <td class="dim">{{ts .IssuedAt}}</td>
+        <td>{{.Username}}</td>
+        <td class="dim mono">{{short .HWID}}</td>
+        <td><code>{{.Preset}}</code><div class="dim tiny">{{.Mode}}</div>
+          <details><summary>查看记录详情</summary><dl class="record-details">
+            <dt>记录编号</dt><dd class="mono">{{.ID}}</dd>
+            <dt>完整机器码</dt><dd class="mono break">{{.HWID}}</dd>
+            <dt>记录中的影响范围</dt><dd>{{scopeText .Scope}}</dd>
+            <dt>记录中的驻留设置</dt><dd>{{persistText .Persist}}</dd>
+            <dt>创建人</dt><dd>{{.IssuedBy}}</dd>
+            <dt>填写的原因</dt><dd>{{if .Reason}}{{.Reason}}{{else}}未记录（旧记录或创建时未填写）{{end}}</dd>
+            <dt>来源 / 证据</dt><dd>{{if .Evidence}}{{.Evidence}}{{else}}未记录{{end}}</dd>
+            <dt>解除登记时间</dt><dd>{{ts .Released}}</dd>
+            <dt>解除登记人</dt><dd>{{if .ReleaseBy}}{{.ReleaseBy}}{{else}}—{{end}}</dd>
+          </dl><p class="dim tiny">这里展示的是服务端保存的配置，不是设备当前状态。</p></details>
+        </td>
+        <td class="mono">{{.Port}}</td>
+        <td class="dim">{{deadline .ExpireAt}}</td>
+        <td class="dim tiny">{{if .AckAt}}回执时间 {{ts .AckAt}}{{else}}执行回执时间未记录{{end}}
+          {{if .AckDetail}}<pre class="receipt">{{.AckDetail}}</pre>{{else}}<div>未收到回执内容，原因未确认。</div>{{end}}
+        </td>
+        <td>
+          <span class="tag {{if .Active}}dry{{else}}off{{end}}">{{punishState .}}</span>
+        </td>
+        <td class="actions">
+          {{if .Active}}
+          <form method="post" action="/admin/punish/release"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button name="op" value="release">释放</button>
+          </form>
+          {{end}}
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="9" class="dim">还没有下发过</td></tr>{{end}}
+    </tbody>
+  </table></div>
+</section>
+{{end}}

@@ -1,0 +1,46 @@
+{{define "online"}}
+<section class="stats">
+  <div class="stat"><span>在线账号</span><b>{{.OnlineUsers}}</b></div>
+  <div class="stat"><span>在线会话</span><b>{{index .Counts "online"}}</b></div>
+  <div class="stat warn"><span>心跳超时</span><b>{{index .Counts "stale"}}</b></div>
+  <div class="stat"><span>授权不可用</span><b>{{index .Counts "restricted"}}</b></div>
+  <div class="stat"><span>已结束会话</span><b>{{index .Counts "offline"}}</b></div>
+</section>
+<section class="card">
+  <div class="section-heading"><h2>会话明细</h2>{{template "refresh" .}}</div>
+  <p class="muted">在线表示最近 {{.OnlineWindow}} 秒收到登录或心跳，且会话、账号授权有效；客户端突然退出后，状态需要等待心跳窗口结束。时间均为北京时间。</p>
+  <form class="filters" method="get" action="/admin/online">
+    <label>搜索<input name="q" value="{{.Query}}" placeholder="账号、机器码、网络地址或版本"></label>
+    <label>连接状态<select name="state">
+      <option value="online" {{if eq .State "online"}}selected{{end}}>在线</option>
+      <option value="stale" {{if eq .State "stale"}}selected{{end}}>心跳超时</option>
+      <option value="restricted" {{if eq .State "restricted"}}selected{{end}}>授权不可用</option>
+      <option value="offline" {{if eq .State "offline"}}selected{{end}}>已结束</option>
+      <option value="all" {{if eq .State "all"}}selected{{end}}>全部会话</option>
+    </select></label>
+    <button type="submit" class="primary">查询</button><a href="/admin/online">重置</a>
+  </form>
+  <p class="dim tiny">当前显示 {{len .Sessions}} 条 · 数据时间 {{ts .SnapshotAt}}</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>账号</th><th>状态</th><th>设备机器码</th><th>登录地址</th><th>客户端 / 业务版本</th><th>最近心跳</th><th>登录 / 会话到期</th><th>操作</th></tr></thead>
+    <tbody>{{range .Sessions}}<tr>
+      <td><a href="/admin/accounts?q={{.Username}}">{{.Username}}</a></td>
+      <td><span class="tag {{if eq .State "online"}}ok{{else if eq .State "stale"}}dry{{else}}off{{end}}">{{label .State}}</span></td>
+      <td><details><summary class="mono">{{short .HWID}}…</summary><code class="break">{{.HWID}}</code></details></td>
+      <td class="mono">{{.IP}}</td>
+      <td>{{if .ClientVer}}{{.ClientVer}}{{else}}未上报{{end}}<div class="dim tiny">{{if .Build}}{{.Build}}{{else}}业务版本未上报{{end}}</div></td>
+      <td class="nowrap">{{ts .LastBeat}}</td>
+      <td class="dim tiny nowrap">登录 {{ts .CreatedAt}}<br>到期 {{ts .ExpireAt}}</td>
+      <td>{{if or (eq .State "online") (eq .State "stale")}}<form method="post" action="/admin/accounts/action">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="username" value="{{.Username}}">
+        <button name="op" value="kick" class="danger" onclick="return confirm('注销该账号的全部有效会话？用户可以重新登录。')">账号踢下线</button>
+      </form>{{else}}<span class="dim">—</span>{{end}}</td>
+    </tr>{{else}}<tr><td colspan="8" class="empty">没有符合条件的会话。可切换“全部会话”查看历史连接。</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+{{end}}
+
+{{define "refresh"}}<div class="refresh-control">
+  <button type="button" data-refresh>刷新数据</button>
+  <label class="check"><input type="checkbox" data-auto-refresh checked> 每 30 秒刷新</label>
+</div>{{end}}

@@ -1,0 +1,69 @@
+{{define "home"}}
+<section class="stats">
+  <div class="stat"><span>账号</span><b>{{.Accounts}}</b></div>
+  <div class="stat"><span>设备</span><b>{{.Devices}}</b></div>
+  <a class="stat" href="/admin/online"><span>在线账号 / 会话</span><b>{{.OnlineUsers}} / {{.Online}}</b></a>
+  <div class="stat"><span>版本</span><b>{{.Builds}}</b></div>
+  <div class="stat"><span>模型</span><b>{{.Models}}</b></div>
+  <div class="stat"><span>生效封禁</span><b>{{.Bans}}</b></div>
+  <a class="stat {{if .PunishActive}}warn{{end}}" href="/admin/punish"><span>未到期指令记录</span><b>{{.PunishActive}}</b></a>
+  <div class="stat {{if .PunishUnacked}}warn{{end}}"><span>未回执</span><b>{{.PunishUnacked}}</b></div>
+  <div class="stat"><span>遥测事件</span><b>{{.Telemetry}}</b></div>
+</section>
+
+<section class="card">
+  <div class="section-heading"><h2>当前在线 · 最近心跳</h2>{{template "refresh" .}}</div>
+  <p class="dim tiny">最近 {{.OnlineWindow}} 秒收到登录或心跳且授权有效。<a href="/admin/online">查看全部会话与连接状态 →</a></p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>账号</th><th>状态</th><th>设备机器码</th><th>登录地址</th><th>业务版本</th><th>最近心跳</th></tr></thead>
+    <tbody>{{range .OnlineSessions}}<tr>
+      <td><a href="/admin/accounts?q={{.Username}}">{{.Username}}</a></td><td><span class="tag ok">在线</span></td>
+      <td class="mono" title="{{.HWID}}">{{short .HWID}}</td><td class="mono">{{.IP}}</td>
+      <td>{{if .Build}}{{.Build}}{{else}}未上报{{end}}</td><td>{{ts .LastBeat}}</td>
+    </tr>{{else}}<tr><td colspan="6" class="empty">当前没有近期心跳且授权有效的会话。<a href="/admin/online?state=all">查看全部连接记录</a></td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+
+<section class="split">
+  <div class="card">
+    <h2>最近遥测</h2>
+    <table>
+      <thead><tr><th>时间</th><th>账号</th><th>事件</th><th>等级</th><th>命中动作</th></tr></thead>
+      <tbody>
+      {{range .RecentTel}}
+        <tr><td class="dim">{{ts .TS}}</td><td>{{.Username}}</td>
+        <td title="{{.Event}}">{{label .Event}}</td><td>{{.Severity}}</td>
+        <td class="dim">{{range .Actions}}{{.}}；{{end}}</td></tr>
+      {{else}}<tr><td colspan="5" class="dim">暂无上报</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>规则</h2>
+    <table>
+      <thead><tr><th>规则</th><th>事件</th><th>阈值</th><th>状态</th></tr></thead>
+      <tbody>
+      {{range .Rules}}
+        <tr><td>{{.Name}}</td><td title="{{.Event}}">{{label .Event}}</td>
+        <td>{{.CountGTE}} 次 / {{.WindowSec}} 秒</td>
+        <td>{{if not .Enabled}}<span class="tag off">停用</span>{{else if .DryRun}}<span class="tag dry">演练</span>{{else}}<span class="tag ok">已启用</span>{{end}}</td></tr>
+      {{else}}<tr><td colspan="4" class="dim">没有规则</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>最近审计</h2>
+  <table>
+    <thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>目标</th><th>详情</th><th>IP</th></tr></thead>
+    <tbody>
+    {{range .RecentAudit}}
+      <tr><td class="dim">{{ts .TS}}</td><td>{{.Actor}}</td><td title="{{.Action}}">{{label .Action}}</td>
+      <td>{{.Target}}</td><td class="dim">{{.Detail}}</td><td class="dim">{{.IP}}</td></tr>
+    {{else}}<tr><td colspan="6" class="dim">暂无</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

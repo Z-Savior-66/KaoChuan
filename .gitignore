@@ -1,0 +1,30 @@
+# 构建输出与发布产物
+/build/
+/dist/
+Apotheosis/client/launcher/build/
+Apotheosis/client/modeltool/build/
+Apotheosis/server/dist/
+Apotheosis/server/data/
+
+# 下载的第三方二进制 SDK 与 NuGet 依赖目录
+/packages/
+Apotheosis/src/modules/TensorRT-10.15.1.29/
+Apotheosis/src/modules/opencv/prebuilt/
+
+# 编译中间文件与日志
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.log
+*.user
+*.autosave
+.DS_Store
+Thumbs.db
+
+# 本地运行配置与敏感文件
+/config.ini
+/launcher.ini
+/license.ini
+Apotheosis/config.ini
+Apotheosis/server/server.json

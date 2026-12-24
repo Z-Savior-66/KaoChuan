@@ -1,0 +1,21 @@
+{
+  "files.encoding": "utf8",
+  "go.goroot": "D:/KFGJ/Go",
+  "go.gopath": "D:/KFGJ/cache/go/gopath",
+  "go.alternateTools": {
+    "go": "D:/KFGJ/Go/bin/go.exe",
+    "dlv": "D:/KFGJ/cache/go/gopath/bin/dlv.exe"
+  },
+  "go.toolsEnvVars": {
+    "GOPATH": "D:/KFGJ/cache/go/gopath",
+    "GOCACHE": "D:/KFGJ/cache/go/build",
+    "GOMODCACHE": "D:/KFGJ/cache/go/pkg/mod",
+    "TMP": "D:/KFGJ/cache/KaoChuan/tmp",
+    "TEMP": "D:/KFGJ/cache/KaoChuan/tmp"
+  },
+  "go.delveConfig": {
+    "debugAdapter": "dlv-dap",
+    "showGlobalVariables": true
+  },
+  "C_Cpp.default.configurationProvider": ""
+}

@@ -1,0 +1,47 @@
+Apotheosis NV12 采集、推理、找色和取色路径（2026-11-05）
+
+范围：本地源码静态分析和小型算术示例。未访问下位机、采集卡或游戏，也未改动程序/固件。
+下位机正在运行的 EXE 是否与本源码对应，需另用版本号/哈希核实。
+
+一、输入和模式
+采集设备可协商 NV12，Y 为全分辨率，UV 每2×2像素共享一组；MF 和 DirectShow 各自接收。
+MF 拷贝居中ROI的Y和UV到拥有所有权的主机缓冲，并丢弃/覆盖旧帧以保留当前帧；ROI、步幅、尺寸需满足双数等条件。
+DirectShow回调将NV12居中裁为 min(宽,高,配置side) 的偶数边长正方形，并复制Y/UV。
+RawNv12Frame::centerHeight可进一步保留视图、偶数对齐；二者同坐标不能简单假定取自相同源位置。
+
+二、直接NV12分支（并非模型原生接收NV12）
+满足开关、GPU解码、TensorRT、找色组合条件、无预览/圆形遮罩/自动采集/截图请求/CPU找色/特定宏或世界视觉等条件时启用。
+代码可回退到BGR兼容路径；直接模式传递带所有权的NV12主机缓冲，在检测线程上传GPU。
+CUDA核按Y和对应UV转换为量化8位BGR，按需双线性缩放/letterbox、交换通道并归一化，最后生成FP16的CHW RGB输入；不是把NV12直接交给通常的RGB模型。
+CUDA Graph和普通enqueue均调用同一转换核。
+
+三、转换参数——由采集后端选择，当前代码没有从MF类型读取MF_MT_YUV_MATRIX / MF_MT_VIDEO_NOMINAL_RANGE作为转换选择。
+MF 原始NV12没有显式设limitedRange，沿RawNv12Frame默认false：
+ B=clip(Y+2.03211*(U-128)); G=clip(Y-0.39465*(U-128)-0.58060*(V-128)); R=clip(Y+1.13983*(V-128))。
+ 代码说明是与现有NPP全范围转换兼容的公式；不能由此反推卡实际输出的范围或色域。
+DirectShow明确limitedRange=true：采用与OpenCV兼容的BT.601有限范围整数公式，Y先减16，U/V减128。
+例如相同Y=100,U=90,V=190，按源码RGB顺序：MF分支约(170,78,22)，DS分支(197,62,21)；仅数学示例，不是设备实测。
+MF BGR兼容GPU路径使用NPP；MF CPU路径使用OpenCV COLOR_YUV2BGR_NV12。DS GPU使用自定义601 limited核，CPU使用OpenCV对应路径。
+不能把“MF一律全范围”泛化到其CPU兼容路径，也不能将后端默认当成采集卡真实色彩元数据。
+
+四、找色
+直接NV12路径按需将找色区域转换为BGR，随后走现有HSV颜色阈值及算法；使用和推理核相同的limitedRange选择，但颜色搜索与模型缩放位置/范围不同。
+强制新结果与并行开关下有同帧任务；未强制时直接分支的适用条件不同，兼容路径可读取已完成结果。不得将同步和异步找色混称同一机制。
+
+五、预览和取色
+点击取色自动启用showWindow；showWindow禁用直接NV12，取色器看到的是BGR兼容路径的预览帧。
+finishPicking只清除取色状态和按钮，没有把开启前的预览状态自动恢复；若之前关闭预览，取色后仍可能保持打开，实际运行路径以监控页为准。
+GPU预览经异步回读，通常按16ms提交一次；不是全部240帧都显示。
+11×11网格来自未叠加标注的g_clean_frame，格子以最近邻放大；点击放大格子实际调用SampleRegionHSV(...,half=0)，即单像素，而不是UI注释提到的3×3统计。
+第一次点画面只锁定位置；预览循环仍不断用新frameCopy替换g_clean_frame，因此之后看到的网格/点击数据可随画面变化。取色返回HSV，非界面上该点RGB数值。
+截图保存为JPEG，不应当作无损像素基准。
+
+六、结论和后续
+对曾分析到的输出709 limited分支，若该分支实际生效，MF全范围公式和DS 601 limited都值得校对；当前并未测得实际输入AVI、卡端输出矩阵范围或下位机活跃路径，因此不能断言色差已归因。
+建议同一帧NV12对现有MF/DS/显式709 limited三套公式离线对照，再验证卡端真实范围及准确色彩矩阵；采集后端不应默认替代源色彩语义。
+如后续实现，推理、预览、取色、找色须使用相同明确颜色配置及统一回退策略；自动识别的元数据也要允许验证与覆盖。
+保持现有240fps、硬件裁切、颜色配置兼容和延迟表现；仅代码阅读不能断言实施后延迟或识别收益。
+
+代码入口：src/capture/capture.cpp:927；src/capture/mf_capture.cpp:1380；src/capture/dshow_capture.cpp:421；
+src/detector/cuda_preprocess.cu:12；src/detector/trt_detector.cpp:1681；src/crosshair/crosshair_runtime.cpp:691；
+qt_ui/pages/CrosshairPage.cpp:674；src/overlay/preview_window.cpp:716 和 1188。

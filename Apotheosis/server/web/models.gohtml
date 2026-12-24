@@ -1,0 +1,96 @@
+{{define "models"}}
+<section class="card">
+  <h2>模型（由模型商自带密钥注册）</h2>
+  <p class="muted tiny">
+    加密后的模型文件不经过我们服务器：模型商用 <code>server.exe modelpack</code> 本地加密，
+    文件自己发给客户；客户放到客户端 <code>app\models\</code>，启动时按账号向服务端要密钥。
+    已启用模型商：{{.VendorCount}} 家。令牌仅在创建时显示，由管理员分别交付。
+  </p>
+  <p class="muted tiny">
+    加密器用法：<code>server.exe modelpack -in model.onnx -out model.onnx.apom -id m_2026_01 -name cod23 -server https://你的地址 -vendor-id 模型商编号 -accounts "user1:30,user2:7"</code>。令牌通过环境变量传入。
+  </p>
+  <table>
+    <thead><tr><th>模型</th><th>版本</th><th>密文 SHA-256</th><th>大小</th><th>所属模型商</th><th>授权范围</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Models}}
+      <tr>
+        <td><b>{{.Name}}</b><div class="dim tiny mono">{{.ID}}</div></td>
+        <td>{{.Version}}</td>
+        <td class="dim mono">{{short .SHA256}}</td>
+        <td class="dim">{{mb .Size}}</td>
+        <td class="mono tiny">{{.OwnerVendor}}</td>
+        <td>
+          {{if eq .AccessMode "all_active"}}<span class="tag ok">全员有效账号自动可用</span>
+          {{else if eq .AccessMode "plan"}}<span class="tag ok">按套餐自动</span>
+          {{else}}<span class="tag">仅白名单</span>{{end}}
+        </td>
+        <td><span class="tag {{if eq .Status "active"}}ok{{else}}off{{end}}">{{if eq .Status "active"}}已上架{{else}}{{label .Status}}{{end}}</span></td>
+        <td class="actions">
+          <form method="post" action="/admin/models/action" style="display:inline"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            {{if eq .AccessMode "all_active"}}
+              <input type="hidden" name="access_mode" value="explicit">
+              <button name="op" value="set_access">改为仅白名单</button>
+            {{else}}
+              <input type="hidden" name="access_mode" value="all_active">
+              <button name="op" value="set_access">改为全员自动</button>
+            {{end}}
+          </form>
+          <form method="post" action="/admin/models/action" style="display:inline"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            {{if eq .Status "active"}}<button name="op" value="retire">下架</button>{{else}}<button name="op" value="activate">上架</button>{{end}}
+          </form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="8" class="dim">还没有模型注册</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>快速 / 批量授权给账号</h2>
+  <form class="grid" method="post" action="/admin/models/license">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>模型
+      <select name="model_id">
+        {{range .Models}}<option value="{{.ID}}">{{.Name}} {{.Version}}</option>{{end}}
+      </select>
+    </label>
+    <label>授权天数<input name="days" type="number" value="30" min="1" max="3650"></label>
+    <label class="wide">账号列表（可填多个，用逗号/空格/换行分隔；勾选下方全员授权时可留空）
+      <textarea name="usernames" rows="2" placeholder="user1, user2, user3"></textarea>
+    </label>
+    <label><input type="checkbox" name="grant_all" value="1"> 一键授权给全部当前有效账号</label>
+    <label>指定机器码（留空 = 跟随该账号当前合法设备，不锁死旧机）<input name="hwid" placeholder="通常留空即可"></label>
+    <label class="wide">备注<input name="note"></label>
+    <button class="primary" type="submit">执行授权</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>授权记录</h2>
+  <table>
+    <thead><tr><th>模型</th><th>账号</th><th>机器码</th><th>天数</th><th>到期</th><th>状态</th><th>来源</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Licenses}}
+      <tr>
+        <td class="mono">{{short .ModelID}}</td>
+        <td>{{.Username}}</td>
+        <td class="dim mono">{{short .HWID}}</td>
+        <td>{{.Days}}</td>
+        <td class="dim">{{deadline .ExpireAt}}</td>
+        <td><span class="tag {{if eq .Status "active"}}ok{{else}}off{{end}}">{{label .Status}}</span></td>
+        <td class="dim tiny">{{.IssuedBy}}</td>
+        <td class="actions">
+          <form method="post" action="/admin/models/action"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ModelID}}">
+            <input type="hidden" name="license_id" value="{{.ID}}">
+            <button name="op" value="revoke_license" class="danger">吊销</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="8" class="dim">还没有授权</td></tr>{{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
