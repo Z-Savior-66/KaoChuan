@@ -66,19 +66,19 @@ endif()
 set(APOTHEOSIS_OUTPUT_DIR "${CMAKE_BINARY_DIR}/Apotheosis" CACHE PATH "Application runtime output")
 file(MAKE_DIRECTORY "${APOTHEOSIS_OUTPUT_DIR}/licenses")
 configure_file("${SRC_DIR}/modules/lua-5.1.5/COPYRIGHT" "${APOTHEOSIS_OUTPUT_DIR}/licenses/Lua-5.1.5.txt" COPYONLY)
-set(PACKAGES_DIR "${APOTHEOSIS_REPOSITORY_ROOT}/packages" CACHE PATH "NuGet dependencies")
-set(OPENCV_ROOT "${SRC_DIR}/modules/opencv/prebuilt/opencv/build" CACHE PATH "OpenCV Windows build root")
+set(PACKAGES_DIR "D:/KFGJ/AI/packages" CACHE PATH "NuGet dependencies")
+set(OPENCV_ROOT "D:/KFGJ/AI/OpenCV/build" CACHE PATH "OpenCV Windows build root")
 set(SERIAL_ROOT "${SRC_DIR}/modules/serial" CACHE PATH "wjwwood serial source root")
 set(NPCAP_ROOT "${SRC_DIR}/modules/npcap-sdk" CACHE PATH "Npcap SDK root")
-set(TENSORRT_ROOT "${SRC_DIR}/modules/TensorRT-10.15.1.29" CACHE PATH "TensorRT 10.15 root")
-if(EXISTS "D:/KFGJ/CUDNN/v9.17")
-    set(_DEFAULT_CUDNN_ROOT "D:/KFGJ/CUDNN/v9.17")
+set(TENSORRT_ROOT "D:/KFGJ/AI/TensorRT-10.15.1.29" CACHE PATH "TensorRT 10.15 root")
+if(EXISTS "D:/KFGJ/AI/CUDNN/v9.17")
+    set(_DEFAULT_CUDNN_ROOT "D:/KFGJ/AI/CUDNN/v9.17")
 else()
     set(_DEFAULT_CUDNN_ROOT "$ENV{ProgramW6432}/NVIDIA/CUDNN/v9.17")
 endif()
 set(CUDNN_ROOT "${_DEFAULT_CUDNN_ROOT}" CACHE PATH "cuDNN 9 root")
 file(GLOB _MSVC_CRT_CANDIDATES LIST_DIRECTORIES true
-    "D:/KFGJ/msvc144/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT"
+    "D:/KFGJ/AI/MSVC/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT"
     "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/*/BuildTools/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT"
     "$ENV{ProgramW6432}/Microsoft Visual Studio/*/Community/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT"
     "$ENV{ProgramW6432}/Microsoft Visual Studio/*/Professional/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT"

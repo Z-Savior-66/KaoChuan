@@ -28,9 +28,14 @@ $env:GOCACHE = 'D:\KFGJ\cache\go\build'
 $env:GOMODCACHE = 'D:\KFGJ\cache\go\pkg\mod'
 
 function Find-VsPath {
-    # 优先使用 D:\KFGJ 下的 MSVC 14.44 (v143)，与 CUDA 12.9 及 Qt 6.8.3 msvc2022_64 原生兼容
-    if (Test-Path -LiteralPath 'D:\KFGJ\msvc144\vcvars64.bat') {
-        return 'D:\KFGJ\msvc144'
+    # 优先使用 D:\KFGJ\AI\MSVC 下的 MSVC 14.44 (v143)，与 CUDA 12.9 及 Qt 6.8.3 msvc2022_64 原生兼容
+    foreach ($vcvars in @(
+        'D:\KFGJ\AI\MSVC\vcvars64.bat',
+        'D:\KFGJ\AI\MSVC\VC\Auxiliary\Build\vcvars64.bat'
+    )) {
+        if (Test-Path -LiteralPath $vcvars) {
+            return 'D:\KFGJ\AI\MSVC'
+        }
     }
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
     if (Test-Path -LiteralPath $vswhere) {
@@ -91,7 +96,7 @@ function Resolve-QtPrefix([string]$Hint) {
 }
 
 function Resolve-CudaRoot([string]$Hint) {
-    foreach ($cand in @($Hint, 'D:\KFGJ\CUDA\v12.9', "$env:ProgramFiles\NVIDIA GPU Computing Toolkit\CUDA\v12.9")) {
+    foreach ($cand in @($Hint, 'D:\KFGJ\AI\CUDA\v12.9', 'D:\KFGJ\CUDA\v12.9', "$env:ProgramFiles\NVIDIA GPU Computing Toolkit\CUDA\v12.9")) {
         if ($cand -and (Test-Path (Join-Path $cand 'bin\nvcc.exe'))) {
             return ($cand -replace '\\', '/')
         }
@@ -100,7 +105,7 @@ function Resolve-CudaRoot([string]$Hint) {
 }
 
 function Resolve-CudnnRoot([string]$Hint) {
-    foreach ($cand in @($Hint, 'D:\KFGJ\CUDNN\v9.17', "$env:ProgramFiles\NVIDIA\CUDNN\v9.17")) {
+    foreach ($cand in @($Hint, 'D:\KFGJ\AI\CUDNN\v9.17', 'D:\KFGJ\CUDNN\v9.17', "$env:ProgramFiles\NVIDIA\CUDNN\v9.17")) {
         if ($cand -and ((Test-Path (Join-Path $cand 'include\12.9\cudnn.h')) -or (Test-Path (Join-Path $cand 'include\cudnn.h')))) {
             return ($cand -replace '\\', '/')
         }
@@ -115,9 +120,36 @@ $resolvedQt = Resolve-QtPrefix $QtPrefix
 $resolvedCuda = Resolve-CudaRoot $CudaRoot
 $resolvedCudnn = Resolve-CudnnRoot $CudnnRoot
 
-$cmakeExe = (Get-Command cmake.exe -ErrorAction Stop).Source
-$ctestExe = (Get-Command ctest.exe -ErrorAction Stop).Source
-$ninjaExe = (Get-Command ninja.exe -ErrorAction SilentlyContinue).Source
+function Resolve-BuildTool([string]$Name, [string[]]$Dirs) {
+    $cmd = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    foreach ($dir in $Dirs) {
+        $candidate = Join-Path $dir $Name
+        if (Test-Path -LiteralPath $candidate) { return $candidate }
+    }
+    return ''
+}
+
+# MSVC 独立安装不带 CMake/Ninja，复用本机 Visual Studio 自带工具
+$vsCmakeDirs = @(
+    (Join-Path $vsPath 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin'),
+    'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin',
+    'C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin',
+    'C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin',
+    'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin'
+)
+$vsNinjaDirs = @(
+    (Join-Path $vsPath 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja'),
+    'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja',
+    'C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja',
+    'C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja',
+    'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja'
+)
+$cmakeExe = Resolve-BuildTool 'cmake.exe' $vsCmakeDirs
+if (-not $cmakeExe) { throw '未找到 cmake.exe（PATH 或 Visual Studio 自带 CMake）。' }
+$ctestExe = Resolve-BuildTool 'ctest.exe' $vsCmakeDirs
+if (-not $ctestExe) { throw '未找到 ctest.exe（PATH 或 Visual Studio 自带 CTest）。' }
+$ninjaExe = Resolve-BuildTool 'ninja.exe' $vsNinjaDirs
 
 function Invoke-CMakeBuild([string]$Name, [string]$SourceDir, [string[]]$ExtraArgs, [switch]$RunCTest) {
     $buildDir = Join-Path $cacheRoot ("build\workspace-" + $Name.ToLowerInvariant() + "-" + $Config.ToLowerInvariant())
@@ -200,7 +232,7 @@ foreach ($t in $targets) {
         }
         'Apotheosis' {
             if (-not $resolvedQt) { throw '未找到 Qt 6.8.3，请安装到 D:\KFGJ\Qt\6.8.3\msvc2022_64 或通过 -QtPrefix 指定。' }
-            if (-not $resolvedCuda) { throw '未找到 CUDA 12.9，请安装到 D:\KFGJ\CUDA\v12.9 或通过 -CudaRoot 指定。' }
+            if (-not $resolvedCuda) { throw '未找到 CUDA 12.9，请安装到 D:\KFGJ\AI\CUDA\v12.9 或通过 -CudaRoot 指定。' }
             $apothOut = $(if ($OutputDir) { $OutputDir } else { Join-Path $outRoot 'Apotheosis' }) -replace '\\', '/'
             $nvcc = "$resolvedCuda/bin/nvcc.exe"
             $env:CUDA_PATH = ($resolvedCuda -replace '/', '\')
