@@ -5,7 +5,7 @@
  * 为什么单独测这一块（2026-10-15 审计）：
  *   ASYNC_KEY / ASYNC_BUTTON 是"架构契约 1.3：回读靠推送不靠轮询"的唯一载体。
  *   safety.c 曾经把 ASYNC_KEY 发成 **6 字节**（连 mod 都没带），而主机侧
- *   Apotheosis/mouse/janus/janus_connection.cpp 的判据是 `payload.size() >= 7u`
+ *   Savior/mouse/janus/janus_connection.cpp 的判据是 `payload.size() >= 7u`
  *   —— 于是**订阅之后再没有一次键盘推送能进主机缓存**，
  *   physicalKeyPressed 永远停在订阅瞬间的快照，而固件侧一切"正常"。
  *
@@ -54,8 +54,8 @@ static int g_pass, g_fail;
     } while (0)
 
 /* ⚠ 这一条**必须与主机侧保持同步**：
- *   Apotheosis/mouse/janus/janus_connection.cpp: kAsyncKey 分支 `payload.size() >= 7u`
- *   Apotheosis/mouse/janus/janus_proto.h    : kAsyncKey = "u8 mod, u8 key[6]"
+ *   Savior/mouse/janus/janus_connection.cpp: kAsyncKey 分支 `payload.size() >= 7u`
+ *   Savior/mouse/janus/janus_proto.h    : kAsyncKey = "u8 mod, u8 key[6]"
  * 固件发少了，主机就整包丢弃（不报错、不 STALL、只是没反应）。 */
 #define HOST_MIN_ASYNC_KEY_PAYLOAD  7u
 

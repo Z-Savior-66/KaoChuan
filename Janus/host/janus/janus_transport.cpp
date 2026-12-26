@@ -5,7 +5,7 @@
  * ============================================================================
  * 为什么不用项目里现成的 SerialPort
  * ============================================================================
- * `Apotheosis/src/modules/makcu` 里那个 `SerialPort` 是**文本命令式**的封装：
+ * `Savior/src/modules/makcu` 里那个 `SerialPort` 是**文本命令式**的封装：
  * 字符串命令 + 异步命令队列 + future 应答匹配。
  *
  * 而 Janus 需要的是：
@@ -20,7 +20,7 @@
  * ============================================================================
  * 平台无关性
  * ============================================================================
- * 真正的实现只在 `_WIN32` 下编译（Apotheosis 本身只跑 Windows）。
+ * 真正的实现只在 `_WIN32` 下编译（Savior 本身只跑 Windows）。
  * 其他平台编译成"返回不支持"的桩 —— 这样本文件在任何机器上都能编译，
  * 于是可以在 macOS 上做语法检查，而连接层的单元测试用假传输即可跑通。
  */
@@ -485,13 +485,13 @@ TransportPtr makeSerialTransport(const std::string& portName, unsigned baud,
 
 TransportPtr makeUdpTransport(const std::string&, uint16_t, uint16_t, std::string& err)
 {
-    err = "Janus 的 UDP 传输只在 Windows 上实现（Apotheosis 本身也只跑 Windows）";
+    err = "Janus 的 UDP 传输只在 Windows 上实现（Savior 本身也只跑 Windows）";
     return nullptr;
 }
 
 TransportPtr makeSerialTransport(const std::string&, unsigned, std::string& err)
 {
-    err = "Janus 的串口传输只在 Windows 上实现（Apotheosis 本身也只跑 Windows）";
+    err = "Janus 的串口传输只在 Windows 上实现（Savior 本身也只跑 Windows）";
     return nullptr;
 }
 

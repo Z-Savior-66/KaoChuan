@@ -6,7 +6,7 @@
  * 这一层解决的核心问题
  * ============================================================================
  *
- * Apotheosis 的架构假设：`IDriver::physicalButtonPressed()` 是**读本地内存**，
+ * Savior 的架构假设：`IDriver::physicalButtonPressed()` 是**读本地内存**，
  * 零 I/O，被 1ms 热键线程反复调用。
  *
  * 所以本层必须：

@@ -16,7 +16,7 @@
  *
  * 编译（见 tests/verify_janus_proto.sh）：
  *   同时用 C 编译器编 firmware-002/User/proto.c，用 C++ 编译器编本文件 +
- *   Apotheosis/Apotheosis/mouse/janus/janus_proto.cpp，然后链接。
+ *   Savior/Savior/mouse/janus/janus_proto.cpp，然后链接。
  */
 
 #include <cstdio>
@@ -384,7 +384,7 @@ static void t4_enumValues()
     CHECK_EQ(janus::kBtnSide2, BTN_S2);
     CHECK_EQ(janus::kIdentClone, IDENT_CLONE);
 
-    /* ★ 能力位：主机 ↔ 固件 ↔ Apotheosis 的 Capability 三方一致 */
+    /* ★ 能力位：主机 ↔ 固件 ↔ Savior 的 Capability 三方一致 */
     CHECK_EQ(janus::kCapMove, CAP_MOVE);
     CHECK_EQ(janus::kCapButtonLeft, CAP_BUTTON_LEFT);
     CHECK_EQ(janus::kCapButtonRight, CAP_BUTTON_RIGHT);

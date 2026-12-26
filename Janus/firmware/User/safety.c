@@ -127,7 +127,7 @@ uint8_t safety_reports_changed(void)
         }
         else if (btn != s_prev_btn)
         {
-            /* ★ 按键变化走 ASYNC_BUTTON：这是 Apotheosis 热键判定最敏感的路径，
+            /* ★ 按键变化走 ASYNC_BUTTON：这是 Savior 热键判定最敏感的路径，
              *   必须在变化的那一次主循环迭代就推出去，不等任何周期。 */
             changed = 1u;
             s_prev_btn = btn;

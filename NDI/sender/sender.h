@@ -12,7 +12,7 @@ namespace sender {
 using Clock = std::chrono::steady_clock;
 inline constexpr char BuildVersion[] = "NDI-MODE-20261014-8";
 struct Options {
-    std::string name = "Apotheosis";
+    std::string name = "Savior";
     int monitor = 0, side = 416, fps = 240, seconds = 0;
     // Synthetic input-rate control; zero follows the output target.
     int patternFps = 0;

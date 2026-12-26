@@ -41,7 +41,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, wchar_t*, int) {
             if (arg == "--help") {
                 output("Double-click for encrypted NDI UI. Default DXGI CPU SSE2 UYVY, center 416x416, target 240fps.\n"
                     "Local benchmarks: --diagnostic-plaintext [--monitor 0] [--size 416] [--fps 240]\n"
-                    "                  [--name Apotheosis] [--seconds N] [--dxgi] [--cpu-uyvy|--gpu-uyvy|--rgb]\n"
+                    "                  [--name Savior] [--seconds N] [--dxgi] [--cpu-uyvy|--gpu-uyvy|--rgb]\n"
                     "                  [--test-pattern|--test-static|--test-jitter] [--pattern-fps N] [--pattern-refresh Hz]\n"
                     "                  [--latest-frame] sends on new arrival, keeps only the latest pending frame, no repeats.\n"
                     "                  --fps is nominal NDI metadata in latest-frame mode; capture is not sampled at that rate.\n"

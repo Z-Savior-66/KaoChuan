@@ -11,7 +11,7 @@ else()
     set(_DEFAULT_NDI_QT_PREFIX "C:/Qt/6.8.3/msvc2022_64")
 endif()
 set(CMAKE_PREFIX_PATH "${_DEFAULT_NDI_QT_PREFIX}" CACHE PATH "Qt6 prefix")
-get_filename_component(APOTHEOSIS_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+get_filename_component(SAVIOR_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 set(NDI_PROJECT_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 
 add_library(ndi_runtime STATIC ndi/ndi_runtime.cpp)

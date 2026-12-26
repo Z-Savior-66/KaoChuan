@@ -130,7 +130,7 @@ void run(const Options& options, HANDLE stop, const Report& callback) {
                 if (options.pattern) image->ready=Clock::now();
                 image->epoch = epoch.load(); ++stats.frames;
                 if (Clock::now()-started >= std::chrono::seconds(2)) ++measuredFrames;
-                image->metadata = "<apotheosis session=\""+diagnostic.sessionId()+"\" epoch=\""+std::to_string(image->epoch)+"\" frame=\""+std::to_string(image->sequence)+"\"/>";
+                image->metadata = "<savior session=\""+diagnostic.sessionId()+"\" epoch=\""+std::to_string(image->epoch)+"\" frame=\""+std::to_string(image->sequence)+"\"/>";
                 const auto publishStart=Clock::now();
                 diagnostic.record("publish",image->epoch,image->sequence,publishStart,{{"capture_ms",diagnostic.ms(image->captured)},{"ready_ms",diagnostic.ms(image->ready)}});
                 if (!options.captureOnly) {

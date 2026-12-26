@@ -10,11 +10,13 @@ target_link_libraries(ndi_sender_engine PUBLIC d3d11 dxgi d3dcompiler winmm psap
 if(NOT TARGET Qt6::Widgets)
     find_package(Qt6 REQUIRED COMPONENTS Widgets)
 endif()
-add_executable(ndi_sender WIN32 main.cpp ui.cpp ndi_sender.manifest ${APOTHEOSIS_REPOSITORY_ROOT}/shared/qt/style/theme.qrc)
+add_executable(ndi_sender WIN32 main.cpp ui.cpp ndi_sender.manifest ${SAVIOR_REPOSITORY_ROOT}/shared/qt/style/theme.qrc)
 set(NDI_SENDER_OUTPUT_DIR "${CMAKE_BINARY_DIR}" CACHE PATH "NDI sender runtime output")
-set_target_properties(ndi_sender PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${NDI_SENDER_OUTPUT_DIR}")
+set_target_properties(ndi_sender PROPERTIES
+    OUTPUT_NAME "NDI"
+    RUNTIME_OUTPUT_DIRECTORY "${NDI_SENDER_OUTPUT_DIR}")
 target_link_libraries(ndi_sender PRIVATE ndi_sender_engine Qt6::Widgets user32 gdi32 advapi32 crypt32 bcrypt ws2_32 shell32)
-target_include_directories(ndi_sender PRIVATE "${APOTHEOSIS_REPOSITORY_ROOT}/shared/qt")
+target_include_directories(ndi_sender PRIVATE "${SAVIOR_REPOSITORY_ROOT}/shared/qt")
 # Relink when delivery helpers change so POST_BUILD cannot leave an older guide
 # or collector in an otherwise up-to-date output directory.
 set_property(TARGET ndi_sender APPEND PROPERTY LINK_DEPENDS

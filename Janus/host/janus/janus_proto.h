@@ -198,7 +198,7 @@ enum IdentityMode : uint8_t
 };
 
 /* ============================ 能力位 ============================
- * ★ 与 Apotheosis 的 mouse_driver::Capability 逐位一致，
+ * ★ 与 Savior 的 mouse_driver::Capability 逐位一致，
  *   也与固件 proto.h 的 CAP_* 一致。
  *   所以固件回读的 caps 可以直接交给 IDriver::capabilities()。
  */

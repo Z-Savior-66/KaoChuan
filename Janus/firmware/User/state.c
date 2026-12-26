@@ -3,7 +3,7 @@
  * @brief   ★★ 架构核心 ★★  真实/注入 分离、屏蔽过滤、合并输出
  *
  * 本文件是"行为正确性"的关键，任何改动都必须重新对照
- * docs/01-架构与Apotheosis对齐.md 的 R1/R2/R3 三条规则。
+ * docs/01-架构与Savior对齐.md 的 R1/R2/R3 三条规则。
  *
  * 时间基准：全局 g_now_ms 由 1ms 节拍维护，所有到期判断统一走它，
  *           避免各模块各自取时刻导致语义不一致。
@@ -447,7 +447,7 @@ uint8_t state_inj_pending_segments(void)
 void state_inj_cancel_move(void)
 {
     uint32_t c = crit_enter();
-    /* 只清"待发"的位移。已经发出去的撤不回 —— 与 Apotheosis 的
+    /* 只清"待发"的位移。已经发出去的撤不回 —— 与 Savior 的
      * "已经实际发出的移动无法撤回，仍记录给 Smith 制动"语义一致。 */
     g_inj.queue_dx = 0;
     g_inj.queue_dy = 0;
@@ -1045,7 +1045,7 @@ void state_mask_set_axis(uint8_t axis, uint8_t on)
      * 场景：用户移动鼠标 200 像素，同时程序屏蔽了 X 轴。
      *   这 200 像素若留着，解除屏蔽的那一刻会以"一大步"补发出去，
      *   被控机上看就是鼠标瞬间跳 200 像素 —— 既是可见异常，
-     *   也会污染 Apotheosis 的延迟标定与 Smith 扣账。
+     *   也会污染 Savior 的延迟标定与 Smith 扣账。
      * 两个方向都要清：
      *   · 开启屏蔽时清：屏蔽期间本就不该有该轴输出；
      *   · 解除屏蔽时清：屏蔽期间累积的历史位移不该补发。 */
@@ -1310,7 +1310,7 @@ void state_take_output_limited(state_out_t *out, uint32_t now_ms, int16_t axis_l
 
     /* ---------- 2) 先弹出一个位移段进累积器（★ 逐段回放） ----------
      * MOVE_BATCH 的每一段在**各自的上报节拍**里被送出，
-     * 而不是在一个节拍里被合并。这是 Apotheosis "保留中间轨迹"的要求。 */
+     * 而不是在一个节拍里被合并。这是 Savior "保留中间轨迹"的要求。 */
     if (g_inj.seg_head != g_inj.seg_tail &&
         g_inj.queue_dx == 0 && g_inj.queue_dy == 0 && g_inj.raw_dx == 0 && g_inj.raw_dy == 0)
     {
@@ -1340,7 +1340,7 @@ void state_take_output_limited(state_out_t *out, uint32_t now_ms, int16_t axis_l
                 idy = sy;
             }
         }
-        /* else：直达模式，全部取走 —— 对应 Apotheosis 的 directSend 语义 */
+        /* else：直达模式，全部取走 —— 对应 Savior 的 directSend 语义 */
 
         /* ---------- 4) 合并位移 = 真实(已过滤) + 注入 ---------- */
         out->dx = limit_axis(&real_dx, &idx, &raw_dx, axis_limit);

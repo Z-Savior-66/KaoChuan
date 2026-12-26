@@ -1,6 +1,6 @@
 ﻿param(
-    [ValidateSet('Apotheosis', 'Janus', 'NDI', 'Launcher', 'ModelTool', 'Server', 'All')]
-    [string]$Project = 'Apotheosis',
+    [ValidateSet('Savior', 'Janus', 'NDI', 'Launcher', 'ModelTool', 'Server', 'All')]
+    [string]$Project = 'Savior',
     [ValidateSet('Release', 'Debug', 'RelWithDebInfo')]
     [string]$Config = 'Release',
     [switch]$SkipPackage,
@@ -178,7 +178,7 @@ function Invoke-CMakeBuild([string]$Name, [string]$SourceDir, [string[]]$ExtraAr
 }
 
 $targets = if ($Project -eq 'All') {
-    @('Server', 'Launcher', 'ModelTool', 'Janus', 'NDI', 'Apotheosis')
+    @('Server', 'Launcher', 'ModelTool', 'Janus', 'NDI', 'Savior')
 } else {
     @($Project)
 }
@@ -187,16 +187,16 @@ foreach ($t in $targets) {
     switch ($t) {
         'Server' {
             $goExe = if (Test-Path 'D:\KFGJ\Go\bin\go.exe') { 'D:\KFGJ\Go\bin\go.exe' } else { (Get-Command go.exe -ErrorAction Stop).Source }
-            Push-Location (Join-Path $repoRoot 'Apotheosis\server')
+            Push-Location (Join-Path $repoRoot 'Savior\server')
             try {
                 if (-not $SkipTests) {
-                    Write-Host '=== Go Test Apotheosis/server ==='
+                    Write-Host '=== Go Test Savior/server ==='
                     & $goExe test ./...
                     if ($LASTEXITCODE -ne 0) { throw 'Go server tests failed' }
                 }
                 if (-not $ConfigureOnly) {
                     New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
-                    Write-Host '=== Go Build Apotheosis/server ==='
+                    Write-Host '=== Go Build Savior/server ==='
                     & $goExe build -trimpath -o 'dist\server.exe' .
                     if ($LASTEXITCODE -ne 0) { throw 'Go server build failed' }
                 }
@@ -204,13 +204,13 @@ foreach ($t in $targets) {
         }
         'Launcher' {
             if (-not $ConfigureOnly) {
-                & (Join-Path $repoRoot 'Apotheosis\client\launcher\build.ps1')
+                & (Join-Path $repoRoot 'Savior\client\launcher\build.ps1')
                 if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed' }
             }
         }
         'ModelTool' {
             if (-not $ConfigureOnly) {
-                & (Join-Path $repoRoot 'Apotheosis\client\modeltool\build.ps1')
+                & (Join-Path $repoRoot 'Savior\client\modeltool\build.ps1')
                 if ($LASTEXITCODE -ne 0) { throw 'ModelTool build failed' }
             }
         }
@@ -230,10 +230,10 @@ foreach ($t in $targets) {
             if ($msvcRedist) { $argsList += "-DMSVC_REDIST_DIR=$msvcRedist" }
             Invoke-CMakeBuild -Name 'NDI' -SourceDir (Join-Path $repoRoot 'NDI') -ExtraArgs $argsList
         }
-        'Apotheosis' {
+        'Savior' {
             if (-not $resolvedQt) { throw '未找到 Qt 6.8.3，请安装到 D:\KFGJ\Qt\6.8.3\msvc2022_64 或通过 -QtPrefix 指定。' }
             if (-not $resolvedCuda) { throw '未找到 CUDA 12.9，请安装到 D:\KFGJ\AI\CUDA\v12.9 或通过 -CudaRoot 指定。' }
-            $apothOut = $(if ($OutputDir) { $OutputDir } else { Join-Path $outRoot 'Apotheosis' }) -replace '\\', '/'
+            $apothOut = $(if ($OutputDir) { $OutputDir } else { Join-Path $outRoot 'Savior' }) -replace '\\', '/'
             $nvcc = "$resolvedCuda/bin/nvcc.exe"
             $env:CUDA_PATH = ($resolvedCuda -replace '/', '\')
             $env:PATH = (($resolvedCuda -replace '/', '\') + '\bin;' + $env:PATH)
@@ -241,13 +241,13 @@ foreach ($t in $targets) {
                 "-DCMAKE_PREFIX_PATH=$resolvedQt",
                 "-DCUDAToolkit_ROOT=$resolvedCuda",
                 "-DCMAKE_CUDA_COMPILER=$nvcc",
-                "-DAPOTHEOSIS_OUTPUT_DIR=$apothOut"
+                "-DSAVIOR_OUTPUT_DIR=$apothOut"
             )
             if ($resolvedCudnn) { $argsList += "-DCUDNN_ROOT=$resolvedCudnn" }
             if ($msvcRedist) { $argsList += "-DMSVC_REDIST_DIR=$msvcRedist" }
             if ($LocalTest) { $argsList += '-DAPOTH_LOCAL_TEST=ON' }
-            $buildName = if ($LocalTest) { 'Apotheosis-Local' } else { 'Apotheosis' }
-            Invoke-CMakeBuild -Name $buildName -SourceDir (Join-Path $repoRoot 'Apotheosis') -ExtraArgs $argsList
+            $buildName = if ($LocalTest) { 'Savior-Local' } else { 'Savior' }
+            Invoke-CMakeBuild -Name $buildName -SourceDir (Join-Path $repoRoot 'Savior') -ExtraArgs $argsList
         }
     }
 }

@@ -23,7 +23,7 @@ try {
         $writer=[IO.StreamWriter]::new($manifest.Open(),[Text.UTF8Encoding]::new($false))
         try {
             $writer.WriteLine('NDI-FIX-20261014-4; sender-only diagnostic; no screen images or encryption keys.')
-            foreach($name in @('ndi_sender.exe','Processing.NDI.Lib.x64.dll')) {
+            foreach($name in @('NDI.exe','Processing.NDI.Lib.x64.dll')) {
                 $path=Join-Path $Root $name
                 if(Test-Path -LiteralPath $path) { $writer.WriteLine($name+' SHA256 '+(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash) }
             }

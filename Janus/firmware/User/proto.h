@@ -2,7 +2,7 @@
  * @file    proto.h
  * @brief   YD-WCHV4X7-KIT-002 固件 —— 线协议定义（串口 / 网口 共用）
  *
- * 设计原则（对齐 Apotheosis 架构）：
+ * 设计原则（对齐 Savior 架构）：
  *   1. 默认 ACK-free —— 写完即返回，不阻塞控制线程（低延迟优先）
  *   2. ACK 逐帧可选（SEQ 最高位 = 请求应答位），默认不请求
  *   3. 帧定长短，解析 O(1)，无动态内存
@@ -156,7 +156,7 @@ extern "C" {
  *     偏移 0  u16 fw_ver
  *     偏移 2  u16 vid
  *     偏移 4  u16 pid
- *     偏移 6  u32 caps        ← 与 Apotheosis 的 mouse_driver::Capability 逐位对应
+ *     偏移 6  u32 caps        ← 与 Savior 的 mouse_driver::Capability 逐位对应
  *     偏移 10 u8  pass_mode
  * ------------------------------------------------------------------------- */
 #define RESP_VERSION_LEN        11u
@@ -178,8 +178,8 @@ extern "C" {
 #define RESP_SEQ_ECHO_LEN       1u
 
 /* ---------------------------------------------------------------------------
- * 能力位（★ 必须与 Apotheosis 的 mouse_driver::Capability 逐位一致）
- * 来源：Apotheosis/Apotheosis/mouse/mouse_driver.h
+ * 能力位（★ 必须与 Savior 的 mouse_driver::Capability 逐位一致）
+ * 来源：Savior/Savior/mouse/mouse_driver.h
  *
  * 上位机驱动适配层可以把读回的 caps 直接交给 IDriver::capabilities()，
  * 不需要再做任何映射 —— 这是"固件与架构对齐"的一处具体体现。

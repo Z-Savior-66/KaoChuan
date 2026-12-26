@@ -14,7 +14,7 @@ def main():
     evidence=root/'build/janus-latency-detail-20261017'
     release=evidence/'release-v1.15';release.mkdir(exist_ok=True)
     build=root/'build/km002-fw';obj=build/'obj';desktop=Path('C:/Users/Administrator/Desktop')
-    app=root/'build/Apotheosis/Apotheosis.exe'
+    app=root/'build/Savior/Savior.exe'
     config=(root/'Janus/firmware/User/app_cfg.h').read_text(encoding='utf-8')
     assert '0x0115u' in config and re.search(r'FW_API_VERSION\s+3u',config)
     firmware_sources={}
@@ -58,7 +58,7 @@ def main():
         assert r['passed'] and r['fw']==0x113 and not r['send_errors'] and not r['query_errors'] and not r['crc_errors']
         timings[name]={k:{a:b for a,b in r[k].items() if a!='samples'} for k in ('send_frame','query_round_trip')}
     files={}
-    for folder in ('Janus/host','Apotheosis/src/mouse'):
+    for folder in ('Janus/host','Savior/src/mouse'):
         for p in (root/folder).iterdir():
             if p.suffix in ('.cpp','.h') and (folder=='Janus/host' or p.name in
               ('mouse.cpp','mouse.h','janus_driver.cpp','janus_driver.h','recent_events.h')):
@@ -144,7 +144,7 @@ v1.15 固件尚未上板；编译和本地回归通过，不能写成板上验�
 上位机：{app}
 SHA256：{sha(app)}
 从原运行目录使用，依赖库已部署。下次由用户启动或重开程序时使用新代码。
-如果使用外部程序发包，外部程序不会自动获得 Apotheosis 的发送端改进。
+如果使用外部程序发包，外部程序不会自动获得 Savior 的发送端改进。
 
 集中固件：{firmware}
 SHA256：{sha(firmware)}
@@ -165,7 +165,7 @@ SHA256：{sha(firmware)}
             if p.is_file() and p.suffix in ('.c','.h','.cpp','.py','.md','.txt','.ps1'):
                 z.write(p,'repository/'+str(p.relative_to(root)))
         for name in files:
-            if name.startswith('Apotheosis/'):
+            if name.startswith('Savior/'):
                 z.write(root/name,'repository/'+name)
         for name in ('validation.json','说明.txt'):z.write(release/name,name)
     with ZipFile(release/'Janus-v1.15-source.zip') as z:

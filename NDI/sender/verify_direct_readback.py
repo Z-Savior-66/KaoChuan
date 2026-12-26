@@ -5,7 +5,7 @@ import subprocess
 from analyze_diagnostics import analyze
 
 ROOT = Path(__file__).resolve().parents[2]
-EXE = ROOT / 'build/NDI发射端/ndi_sender.exe'
+EXE = ROOT / 'build/NDI发射端/NDI.exe'
 DESTINATION = ROOT / 'NDI/analysis/ndi-direct-fix-20261013'
 
 

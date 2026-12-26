@@ -3,7 +3,7 @@
 1.20 / API 7 保留 API 6 的诊断页格式，现有记录器可以继续使用；无需重建记录工具。
 主程序新增的 NET 自动串口服务会占用控制串口，单独记录时先停止该服务。
 
-Windows x64 免安装 EXE，与 Apotheosis 分开运行。通过 Janus 控制串口或 UDP 查询固件，
+Windows x64 免安装 EXE，与 Savior 分开运行。通过 Janus 控制串口或 UDP 查询固件，
 停止时生成一个标准 ZIP。客户无需安装 Python。
 
 ## 客户操作

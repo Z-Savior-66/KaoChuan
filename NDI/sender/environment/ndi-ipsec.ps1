@@ -5,10 +5,10 @@ param(
     [Parameter(Mandatory=$true)][string]$SenderPath
 )
 $ErrorActionPreference='Stop'
-$policyName='Apotheosis-NDI-IPsec'
-$authName='Apotheosis-NDI-PSK'
-$cryptoName='Apotheosis-NDI-AES256'
-$prefix='Apotheosis-NDI-'
+$policyName='Savior-NDI-IPsec'
+$authName='Savior-NDI-PSK'
+$cryptoName='Savior-NDI-AES256'
+$prefix='Savior-NDI-'
 $resultPath=Join-Path $PSScriptRoot 'ipsec-last-result.txt'
 $actionResultPath=Join-Path $PSScriptRoot ('ipsec-'+$Action.ToLowerInvariant()+'-result.txt')
 $stage='Validate input'
@@ -92,7 +92,7 @@ function InstallSenderRestrictions {
     [string[]]$blocked=@(OtherAddresses $Peer)
     foreach($direction in @('Inbound','Outbound')) {
         $script:stage="Restrict sender $direction traffic to peer"
-        $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "$prefix$direction-OtherPeers" -DisplayName "Apotheosis NDI $direction peer restriction" -Direction $direction -Action Block -Program $SenderPath -RemoteAddress $blocked -Profile Any
+        $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "$prefix$direction-OtherPeers" -DisplayName "Savior NDI $direction peer restriction" -Direction $direction -Action Block -Program $SenderPath -RemoteAddress $blocked -Profile Any
     }
 }
 function ClearOurPolicy {
@@ -120,7 +120,7 @@ function VerifyPolicy {
     Require (@($suite.Proposal).Count -eq 1 -and $suite.Proposal[0].Encapsulation -eq 'ESP' -and $suite.Proposal[0].Encryption -eq 'AES256' -and $suite.Proposal[0].ESPHash -eq 'SHA256') 'AES256/SHA256 ESP suite missing.'
     $auth=Get-NetIPsecPhase1AuthSet -PolicyStore ActiveStore -Name $authName
     Require (@($auth.Proposal).Count -eq 1 -and $auth.Proposal[0].AuthenticationMethod -eq 'PreSharedKey') 'Shared-key authentication missing.'
-    $stored=Get-ItemProperty 'HKCU:\Software\Apotheosis\NdiSender'
+    $stored=Get-ItemProperty 'HKCU:\Software\Savior\NdiSender'
     Require ($stored.AppliedPeer -eq $Peer -and $stored.AppliedRole -eq $Role -and $stored.AppliedKey -eq $stored.Key) 'IP or key changed: configure encryption again.'
     if($Role -eq 'Sender') {
         foreach($direction in @('Inbound','Outbound')) {
@@ -140,7 +140,7 @@ try {
     Require ([Net.IPAddress]::TryParse($Peer,[ref]$address) -and $address.AddressFamily -eq [Net.Sockets.AddressFamily]::InterNetwork) 'Enter an IPv4 address.'
     $bytes=$address.GetAddressBytes()
     Require ($bytes[0] -ne 0 -and $bytes[0] -ne 127 -and $bytes[0] -lt 224 -and $Peer -eq $address.ToString()) 'Peer must be a canonical remote unicast IPv4 address.'
-    Require ([IO.Path]::GetFileName($SenderPath) -eq 'ndi_sender.exe' -and (Test-Path -LiteralPath $SenderPath -PathType Leaf)) 'Unexpected sender EXE path.'
+    Require ([IO.Path]::GetFileName($SenderPath) -eq 'NDI.exe' -and (Test-Path -LiteralPath $SenderPath -PathType Leaf)) 'Unexpected sender EXE path.'
     if($Action -eq 'Validate') {
         Require (@(OtherAddresses $Peer).Count -ge 4 -and @(OtherAddresses $Peer).Count -le 5) 'Address filter generation failed.'
         WriteResult 'Validation passed; no system settings changed.'
@@ -165,7 +165,7 @@ try {
         # Read DPAPI-protected bytes from this user's settings; never put PSK in
         # command-line arguments, text files, diagnostics or pipeline output.
         Add-Type -AssemblyName System.Security
-        $stored=Get-ItemProperty 'HKCU:\Software\Apotheosis\NdiSender'
+        $stored=Get-ItemProperty 'HKCU:\Software\Savior\NdiSender'
         Require ($stored.Key -match '^[0-9a-fA-F]+$' -and $stored.Key.Length%2 -eq 0) 'Protected key missing.'
         $protected=New-Object byte[] ($stored.Key.Length/2)
         for($i=0;$i -lt $protected.Length;$i++) { $protected[$i]=[Convert]::ToByte($stored.Key.Substring($i*2,2),16) }
@@ -173,32 +173,32 @@ try {
         Require ($plain.Length -eq 32) 'Invalid shared key.'
         $sharedKey=[BitConverter]::ToString($plain).Replace('-','').ToLowerInvariant()
         [Array]::Clear($plain,0,$plain.Length)
-        $stage='Remove previous Apotheosis rules'
+        $stage='Remove previous Savior rules'
         ClearOurPolicy
         try {
             $stage='Create shared-key authentication proposal'
             $authProposal=New-NetIPsecAuthProposal -Machine -PreSharedKey $sharedKey
             $stage='Create shared-key authentication set'
-            $null=New-NetIPsecPhase1AuthSet -PolicyStore PersistentStore -Name $authName -DisplayName 'Apotheosis NDI shared key' -Proposal $authProposal
+            $null=New-NetIPsecPhase1AuthSet -PolicyStore PersistentStore -Name $authName -DisplayName 'Savior NDI shared key' -Proposal $authProposal
             $stage='Create AES256/SHA256 encryption proposal'
             $cryptoProposal=New-NetIPsecQuickModeCryptoProposal -Encapsulation ESP -Encryption AES256 -ESPHash SHA256 -MaxMinutes 30 -MaxKiloBytes 1000000
             $stage='Create encryption set'
-            $null=New-NetIPsecQuickModeCryptoSet -PolicyStore PersistentStore -Name $cryptoName -DisplayName 'Apotheosis NDI AES256' -Proposal $cryptoProposal
+            $null=New-NetIPsecQuickModeCryptoSet -PolicyStore PersistentStore -Name $cryptoName -DisplayName 'Savior NDI AES256' -Proposal $cryptoProposal
             $stage='Create mandatory IPsec rule'
-            $null=New-NetIPsecRule -PolicyStore PersistentStore -Name $policyName -DisplayName 'Apotheosis encrypted NDI peer' -Mode Transport -RemoteAddress $Peer -InboundSecurity Require -OutboundSecurity Require -Phase1AuthSet $authName -QuickModeCryptoSet $cryptoName -KeyModule IKEv1 -Profile Any
+            $null=New-NetIPsecRule -PolicyStore PersistentStore -Name $policyName -DisplayName 'Savior encrypted NDI peer' -Mode Transport -RemoteAddress $Peer -InboundSecurity Require -OutboundSecurity Require -Phase1AuthSet $authName -QuickModeCryptoSet $cryptoName -KeyModule IKEv1 -Profile Any
             $stage='Create encrypted inbound firewall rule'
-            $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "${prefix}Peer-Inbound" -DisplayName 'Apotheosis encrypted peer inbound' -Direction Inbound -Action Allow -RemoteAddress $Peer -Authentication Required -Encryption Required -Profile Any
+            $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "${prefix}Peer-Inbound" -DisplayName 'Savior encrypted peer inbound' -Direction Inbound -Action Allow -RemoteAddress $Peer -Authentication Required -Encryption Required -Profile Any
             $stage='Allow IKE negotiation'
-            $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "${prefix}IKE" -DisplayName 'Apotheosis IKE negotiation' -Direction Inbound -Action Allow -Protocol UDP -LocalPort 500,4500 -RemoteAddress $Peer -Profile Any
+            $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "${prefix}IKE" -DisplayName 'Savior IKE negotiation' -Direction Inbound -Action Allow -Protocol UDP -LocalPort 500,4500 -RemoteAddress $Peer -Profile Any
             $stage='Allow encrypted ESP traffic'
-            $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "${prefix}ESP" -DisplayName 'Apotheosis IPsec ESP' -Direction Inbound -Action Allow -Protocol 50 -RemoteAddress $Peer -Profile Any
+            $null=New-NetFirewallRule -PolicyStore PersistentStore -Name "${prefix}ESP" -DisplayName 'Savior IPsec ESP' -Direction Inbound -Action Allow -Protocol 50 -RemoteAddress $Peer -Profile Any
             InstallSenderRestrictions
             $stage='Enable Windows firewall profiles'
             Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
             $stage='Save applied configuration'
-            Set-ItemProperty 'HKCU:\Software\Apotheosis\NdiSender' -Name AppliedPeer -Value $Peer
-            Set-ItemProperty 'HKCU:\Software\Apotheosis\NdiSender' -Name AppliedRole -Value $Role
-            Set-ItemProperty 'HKCU:\Software\Apotheosis\NdiSender' -Name AppliedKey -Value $stored.Key
+            Set-ItemProperty 'HKCU:\Software\Savior\NdiSender' -Name AppliedPeer -Value $Peer
+            Set-ItemProperty 'HKCU:\Software\Savior\NdiSender' -Name AppliedRole -Value $Role
+            Set-ItemProperty 'HKCU:\Software\Savior\NdiSender' -Name AppliedKey -Value $stored.Key
             $stage='Verify active encryption policy'
             VerifyPolicy
         } catch {

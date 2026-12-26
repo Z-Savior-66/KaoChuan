@@ -48,7 +48,7 @@ UART 错误改为轮询清理，避免错速/持续低电平产生的错误中�
 v1.18 增加串口波特率切换保障：等待命令来源串口的确认包发完（含最后停止位），
 最长等待 250ms；同步切换两路 USART，丢弃旧速率的 DMA 字节和解析残片。
 同轮保存发生在速率实际应用之后，非法速率返回 NAK，Flash 格式与 API 4 保持。
-Apotheosis 串口连接先自动探测，再切换到「目标波特率」，最后在目标速率读取版本确认。
+Savior 串口连接先自动探测，再切换到「目标波特率」，最后在目标速率读取版本确认。
 探测仅发送版本查询，确认连接前不订阅或下发输入；连接本身不写 Flash。
 自动探测覆盖界面全部预设及 230400、460800、500000、12000000，并优先尝试所选值与默认 6M。
 自定义的任意历史速率无法穷举；需要将该值设为目标值才会加入探测。
@@ -77,11 +77,11 @@ Janus 硬件执行端及其主机通信库。
 .\Janus\build.ps1
 ```
 
-此入口不需要 Qt、CUDA、TensorRT，不执行固件烧录。它运行固件纯逻辑、HID、分发、克隆、协议互通、连接、Apotheosis 驱动接口与接线测试。
+此入口不需要 Qt、CUDA、TensorRT，不执行固件烧录。它运行固件纯逻辑、HID、分发、克隆、协议互通、连接、Savior 驱动接口与接线测试。
 
 有 POSIX shell 和 C/C++ 编译器时，原 `firmware/tests/*.sh` 入口也保留；全量检查还需要 WCH EVT 与 RISC-V 工具链，见 [固件说明](firmware/README.md)。
 
-Apotheosis 专用的 `IDriver` 适配器位于 `Apotheosis/src/mouse/janus_driver.*`。公共通信库不依赖桌面主程序。
+Savior 专用的 `IDriver` 适配器位于 `Savior/src/mouse/janus_driver.*`。公共通信库不依赖桌面主程序。
 
 后台实机验收工具位于 `firmware/tools/`：`serial_monitor.py`、
 `protocol_acceptance.py`、`configuration_acceptance.py`。Windows 构建另提供

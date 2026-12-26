@@ -217,7 +217,7 @@ if 'g_inj.silent_phase = 0u;' not in _st.split('void state_inj_panic')[1][:2000]
 #   并且主循环必须每轮榨干剩余帧 —— 否则一次下发很多命令时后面的会卡住/被丢
 _dp2 = io.open('User/dispatch.c', encoding='utf-8', errors='ignore').read()
 # ★ 设置类命令必须"要回执"：否则老固件静默忽略新命令，上位机以为设置生效了
-_drv = io.open('../Apotheosis/mouse/janus_driver.cpp', encoding='utf-8', errors='ignore').read()
+_drv = io.open('../Savior/mouse/janus_driver.cpp', encoding='utf-8', errors='ignore').read()
 _drv_code = _strip_comments(_drv)
 if 'sendSettingWithAck' not in _drv_code:
     FAIL.append("  \033[31mFAIL\033[0m %-26s 设置类命令没有回执校验（老固件会静默忽略）" % 'janus_driver.cpp')
@@ -261,7 +261,7 @@ if 'head = p->tx_head;\n    tail = p->tx_tail;' not in _ls2:
 _dp_ax = _strip_comments(_dp2)
 if 'else if (axis <= 5u)' not in _dp_ax or 'axis == 8u' not in _dp_ax:
     FAIL.append("  \033[31mFAIL\033[0m %-26s 轴向编号被重排（旧上位机的 axis=2 会被当成滚轮）" % 'dispatch.c')
-_pj = io.open('../Apotheosis/mouse/janus/janus_proto.h', encoding='utf-8', errors='ignore').read()
+_pj = io.open('../Savior/mouse/janus/janus_proto.h', encoding='utf-8', errors='ignore').read()
 if 'WheelWhole = 8' not in _pj or 'XPlus = 2' not in _pj:
     FAIL.append("  \033[31mFAIL\033[0m %-26s 上位机 MaskAxis 与固件的向后兼容编号不一致" % 'janus_proto.h')
 # ★ 报表长度必须覆盖"整段"（含填充/厂商字段）：只按认得字段的末端算会发短报表，
@@ -357,12 +357,12 @@ if 'inj_managed_btn_mask' not in _st:
 if 'g_inj.btn_mask & (uint8_t)~g_inj.turbo_btn' not in io.open('User/state.c', encoding='utf-8', errors='ignore').read():
     FAIL.append("  \033[31mFAIL\033[0m %-26s 关连发时没有松开按键（会永久卡键）" % 'state.c')
 # ★ 新增配置键 janus_mode 的"六处对齐"必须一处不缺（少一处 = 界面能改、跑起来没变）
-need('../Apotheosis/config/config.h',      'janus_mode', 1, '配置键 schema')
-need('../Apotheosis/config/config.cpp',    'janus_mode', 3, '默认值 + 读入夹取 + 写回带注释')
+need('../Savior/config/config.h',      'janus_mode', 1, '配置键 schema')
+need('../Savior/config/config.cpp',    'janus_mode', 3, '默认值 + 读入夹取 + 写回带注释')
 need('../qt_ui/config/ConfigManager.cpp',  'janus_mode',  2, 'getter/setter 用的键名（Hardware/janus_mode）')
 need('../qt_ui/config/config_bridge.cpp',  'janus_mode', 2, '两个方向的桥接')
 need('../qt_ui/pages/HardwarePage.cpp',    'janusWorkMode', 5, '界面控件 + 载入 + 回写')
-need('../Apotheosis/mouse/janus_driver.cpp', 'setMode',   2, '下发命令')
+need('../Savior/mouse/janus_driver.cpp', 'setMode',   2, '下发命令')
 need('User/host_hid.c', 'USBH_GetOsVendorRequest', 1, '发厂商控制传输要扩展兼容 ID')
 need(V + '/ch32v407_usbhs_device.c', 'dev_hid_os_string_desc', 1, '0xEE 串的原样转发')
 need(V + '/ch32v407_usbhs_device.c', 'dev_hid_os_compat_desc', 1,
@@ -371,22 +371,22 @@ need(V + '/ch32v407_usbhs_device.c', 'dev_hid_os_compat_desc', 1,
 need('User/main.c', 'report_fault_state',                1, '主循环里把故障态变化推给上位机')
 need('User/dispatch.c', 'fault_code',                    1, '故障码写进 CMD_GET_STATS 的负载')
 need('User/proto.h', 'EVT_FAULT',                        1, '故障事件码（固件侧定义）')
-need('../Apotheosis/mouse/janus/janus_connection.cpp', 'kEvtFault', 1, '主机侧接住故障事件')
+need('../Savior/mouse/janus/janus_connection.cpp', 'kEvtFault', 1, '主机侧接住故障事件')
 need('../qt_ui/pages/HardwarePage.cpp', 'boardFaultCode', 1, '界面把故障码显示出来')
 # ★ 序号回显：固件写、主机校验（两端都要有，缺一边等于没有）
 need('User/dispatch.c', 'RESP_SEQ_ECHO_LEN',             4, '固件在两个查询响应里回显 SEQ')
-need('../Apotheosis/mouse/janus/janus_connection.cpp', 'kSeqEchoLen', 1, '主机按回显做严格匹配')
+need('../Savior/mouse/janus/janus_connection.cpp', 'kSeqEchoLen', 1, '主机按回显做严格匹配')
 need('User/host_hid.c', 'TIM3_Init',             1, '主机栈的 1ms 轮询节拍')
 flush()
 
 print()
 print("=== B. 主机侧：JANUS 后端的挂载点（缺任何一处就是静默失效） ===")
 
-need('../Apotheosis/runtime/aim_loop.cpp',           'janusDriverLocal', 2, '瞄准链接到驱动')
-need('../Apotheosis/keyboard/hotkey_blocking.cpp',   'janusDriver', 1, '热键屏蔽 / 轴屏蔽')
-need('../Apotheosis/keyboard/keyboard_listener.cpp', 'janusDriver', 2, '物理按键 / 键盘回读')
-need('../Apotheosis/macro/macro_engine.cpp',         'janusDriver', 3, '宏注入分发')
-need('../Apotheosis/config/config.cpp',              'janus_ip',    2, '配置 load / save')
+need('../Savior/runtime/aim_loop.cpp',           'janusDriverLocal', 2, '瞄准链接到驱动')
+need('../Savior/keyboard/hotkey_blocking.cpp',   'janusDriver', 1, '热键屏蔽 / 轴屏蔽')
+need('../Savior/keyboard/keyboard_listener.cpp', 'janusDriver', 2, '物理按键 / 键盘回读')
+need('../Savior/macro/macro_engine.cpp',         'janusDriver', 3, '宏注入分发')
+need('../Savior/config/config.cpp',              'janus_ip',    2, '配置 load / save')
 need('../qt_ui/config/config_bridge.cpp',            'janusIp',     2, 'Qt 设置 ↔ 运行时配置（两个方向）')
 need('../qt_ui/pages/HardwarePage.cpp',              'JANUS',       3, '下拉项 + 索引映射 + 状态/失败原因')
 
@@ -397,14 +397,14 @@ need('../qt_ui/pages/HardwarePage.cpp',              'JANUS',       3, '下拉�
 #    哪天真要减少一处（比如重构合并了两个调用），必须自己把数字改小，
 #    这样"少接一根线"就不会悄悄溜过去。符号用的是 get/set 共有的子串
 #    （例如 PassMode 同时匹配 janusPassMode() 与 setJanusPassMode()）。
-need('../Apotheosis/config/config.h',   'janus_pass_mode', 1, '配置字段声明')
-need('../Apotheosis/config/config.cpp', 'janus_pass_mode', 3, '配置 load + save（含注释行）')
+need('../Savior/config/config.h',   'janus_pass_mode', 1, '配置字段声明')
+need('../Savior/config/config.cpp', 'janus_pass_mode', 3, '配置 load + save（含注释行）')
 need('../qt_ui/config/ConfigManager.cpp', 'PassMode', 2, 'QSettings 读写成对')
 need('../qt_ui/config/config_bridge.cpp', 'PassMode', 2, 'Qt ↔ 运行时配置（两个方向）')
 need('../qt_ui/pages/HardwarePage.cpp',   'PassMode', 9, '控件 + 加载 + 回写 + 连接（实测值即下限）')
 need('../qt_ui/pages/HardwarePage.cpp', 'applyJanusBoardSettings', 2, '应用按钮（保存按钮会先调它）')
-need('../Apotheosis/Apotheosis.cpp', 'applyJanusBoardSettingsOnConnect', 2, '★ 两个连接入口都要自动下发')
-need('../Apotheosis/Apotheosis.cpp', 'janus_apply_on_connect', 1, '自动下发的开关必须被尊重')
+need('../Savior/Savior.cpp', 'applyJanusBoardSettingsOnConnect', 2, '★ 两个连接入口都要自动下发')
+need('../Savior/Savior.cpp', 'janus_apply_on_connect', 1, '自动下发的开关必须被尊重')
 # 波特率上限三处必须一致：固件 / 配置 / 界面档位表。
 # （不一致的后果：界面里选不到合法的上限值，或者选到固件会夹回去的值 —— 静默不一致。）
 if True:
@@ -414,7 +414,7 @@ if True:
         m = _re.search(pat, t)
         return int(m.group(1)) if m else None
     fw  = _grab('User/app_cfg.h', r'UART_BAUD_MAX\s+(\d+)u')
-    cfg = _grab('../Apotheosis/config/config.cpp', r'janus_baudrate",\s*6000000\)+\s*,\s*115200,\s*(\d+)')
+    cfg = _grab('../Savior/config/config.cpp', r'janus_baudrate",\s*6000000\)+\s*,\s*115200,\s*(\d+)')
     ui  = None
     t = io.open('../qt_ui/pages/HardwarePage.cpp', encoding='utf-8', errors='ignore').read()
     m = _re.search(r'kJanusBaudPresets\[\]\s*=\s*\{(.*?)\}', t, _re.S)
@@ -427,12 +427,12 @@ if True:
         FAIL.append("  \033[31mFAIL\033[0m 波特率上限不一致：固件=%s 配置=%s 界面档位=%s"
                     % (fw, cfg, ui))
 # 板子参数下发的完整性：六条命令一条都不能少（t14 在运行时也钉了同一条）
-need('../Apotheosis/mouse/janus_driver.cpp', 'setPassMode',      2, '透传模式下发')
-need('../Apotheosis/mouse/janus_driver.cpp', 'setRate',          2, '上报率下发')
-need('../Apotheosis/mouse/janus_driver.cpp', 'setSmooth',        2, '细分下发')
-need('../Apotheosis/mouse/janus_driver.cpp', 'setInjectTimeout', 2, '断连保护下发')
-need('../Apotheosis/mouse/janus_driver.cpp', 'setKbdHold',       2, '键盘卡键保护下发')
-need('../Apotheosis/mouse/janus_driver.cpp', 'setIdentityClone', 1, '身份策略下发')
+need('../Savior/mouse/janus_driver.cpp', 'setPassMode',      2, '透传模式下发')
+need('../Savior/mouse/janus_driver.cpp', 'setRate',          2, '上报率下发')
+need('../Savior/mouse/janus_driver.cpp', 'setSmooth',        2, '细分下发')
+need('../Savior/mouse/janus_driver.cpp', 'setInjectTimeout', 2, '断连保护下发')
+need('../Savior/mouse/janus_driver.cpp', 'setKbdHold',       2, '键盘卡键保护下发')
+need('../Savior/mouse/janus_driver.cpp', 'setIdentityClone', 1, '身份策略下发')
 
 # 结构对齐：kInputMethodIds 项数 == 下拉项数 == deviceStack 页面数
 hp = '../qt_ui/pages/HardwarePage.cpp'

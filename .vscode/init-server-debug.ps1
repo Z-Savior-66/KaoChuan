@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$ServerDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'Apotheosis\server'),
+    [string]$ServerDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'Savior\server'),
     [string]$DebugRoot = 'D:\KFGJ\cache\KaoChuan\server-debug',
     [string]$Listen = '127.0.0.1:18443'
 )

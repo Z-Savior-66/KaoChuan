@@ -1,12 +1,18 @@
 <RCC>
     <qresource prefix="/">
         <file alias="style/theme.qss">theme.qss</file>
-        <file alias="assets/apotheosis_logo.png">../assets/apotheosis_logo.png</file>
+        <file alias="assets/savior_logo.png">../assets/savior_logo.png</file>
         <file alias="assets/chevron-down.png">../assets/chevron-down.png</file>
         <file alias="assets/chevron-down-hover.png">../assets/chevron-down-hover.png</file>
         <file alias="assets/chevron-down-disabled.png">../assets/chevron-down-disabled.png</file>
         <file alias="assets/dots-vertical.png">../assets/dots-vertical.png</file>
         <file alias="assets/dots-vertical-hover.png">../assets/dots-vertical-hover.png</file>
+        <file alias="assets/spin-plus.png">../assets/spin-plus.png</file>
+        <file alias="assets/spin-plus-hover.png">../assets/spin-plus-hover.png</file>
+        <file alias="assets/spin-plus-disabled.png">../assets/spin-plus-disabled.png</file>
+        <file alias="assets/spin-minus.png">../assets/spin-minus.png</file>
+        <file alias="assets/spin-minus-hover.png">../assets/spin-minus-hover.png</file>
+        <file alias="assets/spin-minus-disabled.png">../assets/spin-minus-disabled.png</file>
         <file alias="fonts/Archivo-400.ttf">../fonts/Archivo-400.ttf</file>
         <file alias="fonts/Archivo-500.ttf">../fonts/Archivo-500.ttf</file>
         <file alias="fonts/Archivo-600.ttf">../fonts/Archivo-600.ttf</file>

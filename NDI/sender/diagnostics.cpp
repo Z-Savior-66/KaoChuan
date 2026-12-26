@@ -161,7 +161,7 @@ struct Telemetry {
             processInventoryOk=bool(Process32FirstW(processes,&item));
             if(processInventoryOk) do {
                 ++processCount;
-                if(_wcsicmp(item.szExeFile,L"ndi_sender.exe")&&_wcsicmp(item.szExeFile,L"FNSender.exe")&&
+                if(_wcsicmp(item.szExeFile,L"NDI.exe")&&_wcsicmp(item.szExeFile,L"FNSender.exe")&&
                    _wcsicmp(item.szExeFile,L"FNSenderPersonal.exe")&&_wcsicmp(item.szExeFile,L"obs64.exe")&&
                    _wcsicmp(item.szExeFile,L"DeltaForceClient-Win64-Shipping.exe")&&_wcsicmp(item.szExeFile,L"ToDesk.exe")&&
                    _wcsicmp(item.szExeFile,L"NVIDIA Overlay.exe")&&_wcsicmp(item.szExeFile,L"NVIDIAOverlay.exe")) continue;

@@ -1,4 +1,4 @@
-/* Apotheosis 黑金主题样式表（主程序与 NDI 发射端共用） */
+/* Savior 黑金主题样式表（主程序与 NDI 发射端共用） */
 
 QMainWindow, QDialog, QWidget#centralWidget, QWidget#pageShell, QStackedWidget#pageStack {
     background-color: #111216;
@@ -15,6 +15,7 @@ QWidget {
     color: #F0EDE6;
     selection-background-color: #D5B56B;
     selection-color: #111216;
+    outline: none;
 }
 
 /* 顶部导航栏 */
@@ -41,8 +42,8 @@ QWidget#topNav QPushButton {
     border: none;
     border-bottom: 2px solid transparent;
     border-radius: 0px;
-    padding: 0 14px;
-    min-height: 54px;
+    padding: 0 12px;
+    min-height: 38px;
     font-weight: 500;
 }
 
@@ -54,6 +55,61 @@ QWidget#topNav QPushButton:hover {
 QWidget#topNav QPushButton:checked {
     color: #E9CD8A;
     border-bottom: 2px solid #D5B56B;
+}
+
+QWidget#topNav QCheckBox#configurationAutoSave {
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0px;
+}
+
+QWidget#topNav QCheckBox#configurationAutoSave::indicator {
+    margin-top: 2px;
+}
+
+QWidget#topNav QPushButton#profileCombo {
+    background-color: #141519;
+    border: 1px solid #32312B;
+    border-radius: 6px;
+    color: #F0EDE6;
+    padding: 0px 24px 0px 10px;
+    text-align: left;
+    min-height: 0px;
+    font-weight: 400;
+}
+
+QWidget#topNav QPushButton#profileCombo:hover {
+    background-color: #141519;
+    border-color: #5C4E30;
+    color: #F0EDE6;
+}
+
+QWidget#topNav QPushButton#profileCombo:pressed,
+QWidget#topNav QPushButton#profileCombo:open,
+QWidget#topNav QPushButton#profileCombo[feedback="true"] {
+    background-color: #141519;
+    border-color: #D5B56B;
+    color: #F0EDE6;
+}
+
+QWidget#topNav QPushButton#profileCombo:disabled {
+    background-color: #121317;
+    color: #6E695F;
+    border-color: #25252A;
+}
+
+QWidget#topNav QPushButton#profileCombo::menu-indicator {
+    image: url(:/assets/chevron-down.png);
+    subcontrol-origin: border;
+    subcontrol-position: right center;
+    right: 8px;
+    width: 11px;
+    height: 11px;
+}
+
+QWidget#topNav QPushButton#profileCombo::menu-indicator:hover,
+QWidget#topNav QPushButton#profileCombo::menu-indicator:open {
+    image: url(:/assets/chevron-down-hover.png);
 }
 
 QToolButton#profileMenuBtn {
@@ -308,7 +364,7 @@ QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox, QDoubleSpinBox {
 }
 
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
-QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+QSpinBox:focus, QDoubleSpinBox:focus {
     border-color: #D5B56B;
 }
 
@@ -317,6 +373,96 @@ QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {
     background-color: #121317;
     color: #6E695F;
     border-color: #25252A;
+}
+
+QSpinBox, QDoubleSpinBox {
+    padding: 5px 28px 5px 8px;
+}
+
+QSpinBox:hover, QDoubleSpinBox:hover {
+    border-color: #5C4E30;
+}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+    width: 22px;
+    background: transparent;
+    border: none;
+    border-left: 1px solid #262520;
+    border-bottom: 1px solid #22211D;
+    border-top-right-radius: 5px;
+    margin-top: 1px;
+    margin-right: 1px;
+}
+
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+    width: 22px;
+    background: transparent;
+    border: none;
+    border-left: 1px solid #262520;
+    border-bottom-right-radius: 5px;
+    margin-bottom: 1px;
+    margin-right: 1px;
+}
+
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
+    background-color: rgba(213, 181, 107, 0.14);
+}
+
+QSpinBox::up-button:pressed, QDoubleSpinBox::up-button:pressed,
+QSpinBox::down-button:pressed, QDoubleSpinBox::down-button:pressed {
+    background-color: rgba(213, 181, 107, 0.24);
+}
+
+QSpinBox::up-button:disabled, QDoubleSpinBox::up-button:disabled,
+QSpinBox::down-button:disabled, QDoubleSpinBox::down-button:disabled {
+    background: transparent;
+    border-left-color: #1F1F24;
+    border-bottom-color: #1F1F24;
+}
+
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url(:/assets/spin-plus.png);
+    width: 9px;
+    height: 9px;
+}
+
+QSpinBox::up-arrow:hover, QDoubleSpinBox::up-arrow:hover,
+QSpinBox::up-arrow:pressed, QDoubleSpinBox::up-arrow:pressed {
+    image: url(:/assets/spin-plus-hover.png);
+}
+
+QSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:disabled,
+QSpinBox::up-arrow:off, QDoubleSpinBox::up-arrow:off {
+    image: url(:/assets/spin-plus-disabled.png);
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    image: url(:/assets/spin-minus.png);
+    width: 9px;
+    height: 9px;
+}
+
+QSpinBox::down-arrow:hover, QDoubleSpinBox::down-arrow:hover,
+QSpinBox::down-arrow:pressed, QDoubleSpinBox::down-arrow:pressed {
+    image: url(:/assets/spin-minus-hover.png);
+}
+
+QSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:disabled,
+QSpinBox::down-arrow:off, QDoubleSpinBox::down-arrow:off {
+    image: url(:/assets/spin-minus-disabled.png);
+}
+
+QComboBox {
+    combobox-popup: 0;
+}
+
+QComboBox:hover {
+    border-color: #5C4E30;
 }
 
 QComboBox::drop-down {
@@ -344,9 +490,24 @@ QComboBox QAbstractItemView {
     background-color: #18191E;
     color: #F0EDE6;
     border: 1px solid #3A362C;
+    border-radius: 6px;
+    padding: 4px;
     selection-background-color: #2E281B;
     selection-color: #E9CD8A;
     outline: none;
+}
+
+QComboBox QAbstractItemView::item {
+    min-height: 28px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    color: #EAE5D9;
+}
+
+QComboBox QAbstractItemView::item:hover,
+QComboBox QAbstractItemView::item:selected {
+    background-color: #2E281B;
+    color: #E9CD8A;
 }
 
 /* 勾选框与滑块 */
@@ -512,9 +673,15 @@ QMenu {
 }
 
 QMenu::item {
-    padding: 6px 18px;
+    padding: 6px 30px 6px 12px;
     border-radius: 4px;
     color: #EAE5D9;
+}
+
+QMenu::indicator {
+    width: 0px;
+    height: 0px;
+    margin: 0px;
 }
 
 QMenu::item:selected {

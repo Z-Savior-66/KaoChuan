@@ -44,7 +44,7 @@ cross = (evidence / 'cross-final.txt').read_text(encoding='utf-8')
 assert 'error:' not in cross and '=== 产物' in cross
 ram_bytes=int(re.search(r'RAM:\s+(\d+) B',cross)[1])
 assert '__stack_size = 4096;' in (build / 'Ld/Link.ld').read_text()
-assert (root / 'build/Apotheosis/Apotheosis.exe').is_file()
+assert (root / 'build/Savior/Savior.exe').is_file()
 
 binary = (obj / 'km002.bin').read_bytes()
 for name, alias in (('km002.hex', 0), ('km002_0x08000000.hex', 0x08000000)):
@@ -86,10 +86,10 @@ result = dict(version=version, generated=datetime.now().astimezone().isoformat()
               firmware_bytes=len(binary), ram_bytes=ram_bytes, stack_bytes=4096,
               hex_sha256=sha(firmware), sources=sources, vendor=vendor,
               host_sources={str(p):sha(root/p) for p in (
-                  Path('Apotheosis/src/config/config.h'),Path('Apotheosis/src/config/config.cpp'),
-                  Path('Apotheosis/qt_ui/config/ConfigManager.cpp'),Path('Apotheosis/src/mouse/janus_driver.h'))},
+                  Path('Savior/src/config/config.h'),Path('Savior/src/config/config.cpp'),
+                  Path('Savior/qt_ui/config/ConfigManager.cpp'),Path('Savior/src/mouse/janus_driver.h'))},
               evt_zip_sha256=sha(root / 'build/wch-downloads/CH32V407EVT.ZIP'),
-              app_sha256=sha(root / 'build/Apotheosis/Apotheosis.exe'),
+              app_sha256=sha(root / 'build/Savior/Savior.exe'),
               local_git_base='c7f591c80919c17cd9e3cf82eee11f2d4510c775',
               integrated_remote='6811b00226230dd59db2eb123107e701187b48ca')
 (out / 'validation.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -145,7 +145,7 @@ SHA256：{result['hex_sha256']}
 - 从原始 WCH EVT ZIP 重新生成 USB 源码；补丁可重复执行；生成文件与本次构建一致。
 - WCH RISC-V GCC15 交叉编译成功，10 个启用/核心中断向量审核通过。
 - HEX 校验和、地址和 BIN 内容一致；桌面文件与构建文件 SHA256 一致。
-- 完整 Apotheosis 上位机构建成功；没有启动或操作 UI。
+- 完整 Savior 上位机构建成功；没有启动或操作 UI。
   Qt 部署工具提示 VCINSTALLDIR 未设置，已有运行库保留；本轮没有进行 UI 验收。
 - 固件 FLASH {len(binary):,} 字节，RAM {ram_bytes:,} 字节（含 4,096 字节预留栈）。
 
@@ -164,7 +164,7 @@ SHA256：{result['hex_sha256']}
 
 使用与证据
 仅在你方便时手动刷入桌面的 v{version}，一次替换即可；本轮没有自动刷机。
-上位机：{root / 'build/Apotheosis/Apotheosis.exe'}
+上位机：{root / 'build/Savior/Savior.exe'}
 构建、回归、随机测试日志和源文件校验清单：{evidence}
 固件构建源码归档：{out / f'Janus-v{version}-firmware-source.zip'}
 合入依据：origin/main 6811b00226230dd59db2eb123107e701187b48ca。

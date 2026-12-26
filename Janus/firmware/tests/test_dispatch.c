@@ -1082,7 +1082,7 @@ static void t6_config_and_query(void)
     feed(L2, CMD_BUTTON_ABS, 0, 0, pl, 1);
     dispatch_async_buttons();                    /* 这条是"真实状态变化"的推送路径 */
     /* ★ 广播语义：异步事件向**所有可用链路**各发一份，
-     *   这样上位机连串口或连网口都能收到（对应 Apotheosis 的
+     *   这样上位机连串口或连网口都能收到（对应 Savior 的
      *   "上位机可能同时连着串口和网口"）。所以是 3 份不是 1 份。 */
     CHECK_EQ(stub_cap_count_cmd(ASYNC_BUTTON), 3);
     {

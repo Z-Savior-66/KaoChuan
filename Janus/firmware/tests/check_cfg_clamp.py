@@ -2,7 +2,7 @@
 """
 配置键的夹取口径一致性检查（运行期 ↔ 界面）
 
-背景：`config.ini` 是**用户可以手改**的。运行期（`Apotheosis/config/config.cpp`）
+背景：`config.ini` 是**用户可以手改**的。运行期（`Savior/config/config.cpp`）
 加载时会把每个键夹到固件接受的范围；界面侧（`qt_ui/config/ConfigManager.cpp`）
 负责把值送进/取出控件。
 

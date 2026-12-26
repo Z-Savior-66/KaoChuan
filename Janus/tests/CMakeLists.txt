@@ -1,5 +1,5 @@
 ﻿set(FIRMWARE "${CMAKE_CURRENT_SOURCE_DIR}/../firmware")
-set(APOTHEOSIS_SRC "${CMAKE_CURRENT_SOURCE_DIR}/../../Apotheosis/src")
+set(SAVIOR_SRC "${CMAKE_CURRENT_SOURCE_DIR}/../../Savior/src")
 
 function(janus_test name)
     add_executable(${name} ${ARGN})
@@ -89,18 +89,18 @@ janus_test(janus_serial_connect "${FIRMWARE}/tests/test_serial_connect.cpp")
 target_link_libraries(janus_serial_connect PRIVATE janus_host)
 janus_test(janus_fast_send "${FIRMWARE}/tests/test_fast_send.cpp" "${FIRMWARE}/User/proto.c")
 target_link_libraries(janus_fast_send PRIVATE janus_host)
-target_include_directories(janus_fast_send PRIVATE "${APOTHEOSIS_SRC}/mouse")
+target_include_directories(janus_fast_send PRIVATE "${SAVIOR_SRC}/mouse")
 janus_test(janus_serial_runtime "${FIRMWARE}/tests/test_serial_runtime.c"
     "${FIRMWARE}/User/link_serial.c" "${FIRMWARE}/User/runtime_perf.c")
 target_include_directories(janus_serial_runtime BEFORE PRIVATE "${FIRMWARE}/tests/serial-stubs")
 janus_test(janus_perf_timer "${FIRMWARE}/tests/test_perf_timer.c" "${FIRMWARE}/User/runtime_perf.c")
 target_compile_definitions(janus_perf_timer PRIVATE JANUS_PERF_TIMER_TEST=1)
 target_include_directories(janus_perf_timer BEFORE PRIVATE "${FIRMWARE}/tests/perf-stubs")
-target_sources(janus_connection PRIVATE "${APOTHEOSIS_SRC}/mouse/janus_driver.cpp")
-target_include_directories(janus_connection PRIVATE "${APOTHEOSIS_SRC}")
+target_sources(janus_connection PRIVATE "${SAVIOR_SRC}/mouse/janus_driver.cpp")
+target_include_directories(janus_connection PRIVATE "${SAVIOR_SRC}")
 foreach(test_name wiring_expr driver_iface)
-    janus_test(janus_${test_name} "${FIRMWARE}/tests/janus_${test_name}_test.cpp" "${APOTHEOSIS_SRC}/mouse/janus_driver.cpp")
-    target_include_directories(janus_${test_name} PRIVATE "${APOTHEOSIS_SRC}" "${APOTHEOSIS_SRC}/mouse")
+    janus_test(janus_${test_name} "${FIRMWARE}/tests/janus_${test_name}_test.cpp" "${SAVIOR_SRC}/mouse/janus_driver.cpp")
+    target_include_directories(janus_${test_name} PRIVATE "${SAVIOR_SRC}" "${SAVIOR_SRC}/mouse")
     target_link_libraries(janus_${test_name} PRIVATE janus_host)
 endforeach()
 if(MSVC AND JANUS_FUZZ_ASAN)
@@ -121,14 +121,14 @@ target_link_libraries(janus_kmnet PRIVATE janus_host)
 if(WIN32)
     find_package(Qt6 REQUIRED COMPONENTS Core Network)
     janus_test(janus_net_bridge "${FIRMWARE}/tests/test_net_bridge.cpp"
-        "${APOTHEOSIS_SRC}/../qt_ui/hardware/JanusNetBridge.cpp"
-        "${APOTHEOSIS_SRC}/../qt_ui/hardware/JanusNetBridge.h"
-        "${APOTHEOSIS_SRC}/mouse/janus_driver.cpp"
-        "${APOTHEOSIS_SRC}/mouse/kmbox_net/kmboxNet.cpp")
+        "${SAVIOR_SRC}/../qt_ui/hardware/JanusNetBridge.cpp"
+        "${SAVIOR_SRC}/../qt_ui/hardware/JanusNetBridge.h"
+        "${SAVIOR_SRC}/mouse/janus_driver.cpp"
+        "${SAVIOR_SRC}/mouse/kmbox_net/kmboxNet.cpp")
     set_target_properties(janus_net_bridge PROPERTIES AUTOMOC ON)
     target_compile_definitions(janus_net_bridge PRIVATE NOMINMAX)
-    target_include_directories(janus_net_bridge PRIVATE "${APOTHEOSIS_SRC}" "${APOTHEOSIS_SRC}/mouse"
-        "${APOTHEOSIS_SRC}/../qt_ui/hardware")
+    target_include_directories(janus_net_bridge PRIVATE "${SAVIOR_SRC}" "${SAVIOR_SRC}/mouse"
+        "${SAVIOR_SRC}/../qt_ui/hardware")
     target_link_libraries(janus_net_bridge PRIVATE janus_host Qt6::Core Qt6::Network)
     set_tests_properties(janus_net_bridge PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>" TIMEOUT 20)
 endif()

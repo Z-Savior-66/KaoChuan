@@ -8,7 +8,7 @@
  *                     ├─ ASYNC_BUTTON/KEY → 写原子缓存（主线程无锁只读）
  *                     └─ RESP_*           → 入 replies_ 并唤醒等待者
  *
- *   调用线程（Apotheosis 的瞄准线程）
+ *   调用线程（Savior 的瞄准线程）
  *                     └─ sendFrame：只加一把 tx 锁，写完即返回，**不等任何应答**
  *
  * txMutex_ 只串行化发送；串口通过独立的 overlapped 操作并行收发。
@@ -200,7 +200,7 @@ void JanusConnection::handleFrame(const Frame& f)
         if (parseAsyncButton(f, realMask, injMask))
         {
             /* ★ 写原子缓存。主线程读这些值，零 I/O —— 
-             *   这是 Apotheosis "1ms 轮询读本地内存" 得以成立的关键。 */
+             *   这是 Savior "1ms 轮询读本地内存" 得以成立的关键。 */
             realMask_.store(realMask, std::memory_order_relaxed);
             injMask_.store(injMask, std::memory_order_relaxed);
             /* 收到过有效推送 → 缓存从此"可信"（驱动层据此决定返回 0/1 还是 -1） */

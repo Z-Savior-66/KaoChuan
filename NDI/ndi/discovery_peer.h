@@ -11,7 +11,7 @@ namespace ndi {
 inline std::wstring receiverSetting(const wchar_t* name) {
     std::array<wchar_t, 64> value{};
     DWORD bytes = DWORD(sizeof(value));
-    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Apotheosis\\NdiSender", name,
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Savior\\NdiSender", name,
                     RRF_RT_REG_SZ, nullptr, value.data(), &bytes) != ERROR_SUCCESS)
         return {};
     return value.data();

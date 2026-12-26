@@ -1,15 +1,15 @@
 # NDI 发射与接收
 
-项目只构建两个程序：`Apotheosis.exe` 与 `ndi_sender.exe`。独立加密桌面传输协议的
+项目只构建两个程序：`Savior.exe` 与 `NDI.exe`。独立加密桌面传输协议的
 发送端、接收端、设置页和构建目标已删除；采集探针、性能测试和界面预览等独立 EXE
 的源码与构建入口已清理。旧配置选择该已移除协议时，会迁移为 NDI；旧密钥不再读取。
 
 ## 输出与使用
 
-- `build/Apotheosis/Apotheosis.exe`：主程序，包括 NDI 接收。
-- `build/Apotheosis-环境包.zip`：Qt、OpenCV、ONNX Runtime、CUDA 12.9、
+- `build/Savior/Savior.exe`：主程序，包括 NDI 接收。
+- `build/Savior-环境包.zip`：Qt、OpenCV、ONNX Runtime、CUDA 12.9、
   TensorRT 10.15.1.29、NDI、MSVC 运行库、界面资源和许可证，不含 EXE。
-- `build/NDI发射端/ndi_sender.exe`：DXGI 桌面发射与 NDI IPsec 环境配置。
+- `build/NDI发射端/NDI.exe`：DXGI 桌面发射与 NDI IPsec 环境配置。
 - `build/NDI发射端-环境包.zip`：NDI 运行库、IPsec 脚本、说明和许可证，不含 EXE。
 
 两个程序目录也已放好对应依赖。环境包解压到 EXE 同目录，保留包内目录结构。
@@ -23,10 +23,10 @@ NVIDIA 硬件和驱动，当前编译含 sm75、sm86 及 compute86 PTX。
 发送区域一致。NDI 接收继续兼容已有 NDI 发射源，支持 RGB 与 UYVY 两条路径。
 
 NDI 的 Windows IPsec 环境继续沿用：共享密钥由当前用户 DPAPI 保护，配置位于
-`HKCU\Software\Apotheosis\NdiSender`。环境包不复制这些私有设置。
+`HKCU\Software\Savior\NdiSender`。环境包不复制这些私有设置。
 两端首次配置时，在 NDI 发射端界面选择对应“发送电脑”或“接收电脑”用途，设置相同
-共享密钥和各自对端地址。接收电脑的视频由 Apotheosis 接收。
-加密发射端会屏蔽组播广播；Apotheosis 的发现与断线重连现在自动读取已应用的
+共享密钥和各自对端地址。接收电脑的视频由 Savior 接收。
+加密发射端会屏蔽组播广播；Savior 的发现与断线重连现在自动读取已应用的
 “接收电脑”用途、对端地址，并通过 `p_extra_ips` 单播查询发送电脑，不依赖广播。
 该设置只读取当前用户的公开 IP/用途，不读取共享密钥，也不修改系统 NDI 配置。
 发送 EXE 换路径后，需要在界面重新配置原有的程序路径限制；原桌面发射端的 EXE
@@ -87,7 +87,7 @@ NVIDIA 驱动查询仍识别为 RTX 3070 Ti，显存 8 GB，PCIe 4.0 ×16。
 - 清理后两个 Release EXE 完整编译通过；NDI 界面自检通过；两个环境目录的 PE
   导入依赖检查没有缺失，Qt/OpenCV/ORT/TensorRT/NDI 运行库加载通过。
 - 同日补上加密模式的单播发现；本机以 `192.168.31.222` 查询，得到实际运行源
-  `USER-20260910WN (Apotheosis)` 与地址 `192.168.31.222:5961`。远端验证需由接收电脑进行。
+  `USER-20260910WN (Savior)` 与地址 `192.168.31.222:5961`。远端验证需由接收电脑进行。
 
 这些是合成桌面或同机回环数据，不含双机网络、IPsec、真实游戏负载及模型推理。
 实际接收电脑的帧率和双机端到端延迟仍需在两台电脑上测量。
@@ -586,7 +586,7 @@ Release编译通过。3秒MMCSS和普通调度的隐藏采集对照分别读回4
 间变化，轻量 PresentMon 丢失 48 个 ETW 事件。因此不采用这轮作为游戏性能增益
 或新旧版本优劣的证据。测试没有切换窗口、输入操作或修改显卡/游戏设置，保留 ToDesk。
 原始数据及验证脚本在 `NDI/analysis/ndi-dpi-fix-20261011`；旧 EXE 和源码备份在
-`build/ndi-dpi-backup-20261011`。新版在 `build/NDI发射端/ndi_sender.exe`，升级时
+`build/ndi-dpi-backup-20261011`。新版在 `build/NDI发射端/NDI.exe`，升级时
 退出旧程序后覆盖原桌面同名 EXE，保留绝对路径才能沿用现有 IPsec 规则。
 
 便携编译器、Windows SDK、CUDA、Qt、CMake、Ninja 和依赖位于 `build/toolchain`，

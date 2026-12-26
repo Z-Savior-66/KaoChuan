@@ -166,7 +166,7 @@ extern "C" {
 #define NET_IP_DEFAULT          {192, 168, 7, 2}
 #define NET_GW_DEFAULT          {192, 168, 7, 1}
 #define NET_MASK_DEFAULT        {255, 255, 255, 0}
-#define NET_PORT_DEFAULT        17890u          /* 命令端口（与 Apotheosis 局域网调参端口一致） */
+#define NET_PORT_DEFAULT        17890u          /* 命令端口（与 Savior 局域网调参端口一致） */
 #define NET_HOST_TIMEOUT_S      10u             /* ARP/连接保持 */
 
 /* 断连保护：命令通道静默超过该时间 → 停止注入（透传继续） */
@@ -226,7 +226,7 @@ extern "C" {
 #define FW_API_VERSION          14u
 
 /* 轨迹细分：把一个上报周期里的大位移摊到多个周期，提升观感平滑度。
- * ★ 架构约束：默认关闭。Apotheosis 的 directSend 语义要求"一帧位移一帧发完"，
+ * ★ 架构约束：默认关闭。Savior 的 directSend 语义要求"一帧位移一帧发完"，
  *   开启细分会污染它依赖的时间戳。只有在明确需要平滑时才由上位机打开。 */
 #define SMOOTH_DEFAULT_ON       0u
 #define SMOOTH_STEPS_DEFAULT    1u

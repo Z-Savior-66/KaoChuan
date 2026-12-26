@@ -509,7 +509,7 @@ inline bool ExecuteRequest(const std::string& server, const std::string& method,
     req.reserve(256 + body.size());
     req += method + " " + reqPath + " HTTP/1.1\r\n";
     req += "Host: " + hostHeader + "\r\n";
-    req += "User-Agent: ApotheosisPinnedTLS/1.0\r\n";
+    req += "User-Agent: SaviorPinnedTLS/1.0\r\n";
     req += "Accept-Encoding: identity\r\n";
     req += "Connection: close\r\n";
     if (!session.empty()) req += "X-Session: " + session + "\r\n";

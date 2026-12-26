@@ -1,4 +1,4 @@
-# Janus 接入 Apotheosis —— 精确改动清单
+# Janus 接入 Savior —— 精确改动清单
 
 > ## ⚠️ 2026-10-15 审计修正（**先读这一段**）
 >
@@ -34,13 +34,13 @@
 >
 > 实际改动见文末第 7 节。**仍未编译** —— 需要 Windows + MSVC + Qt6 + CUDA。
 >
-> **为什么没有直接改**：Apotheosis 的构建链是 MSVC + Qt6 + CUDA + TensorRT，
+> **为什么没有直接改**：Savior 的构建链是 MSVC + Qt6 + CUDA + TensorRT，
 > 开发机上无法编译验证。而实际接入面比预期大得多（**15 处 / 7 个文件**），
 > 任何一处手滑都会打断现有构建 —— 所以先把改动列清楚，由你审阅后再落地。
 >
 > **为什么不是"4 处小改动"**（我上一轮的估计错了）：
 > `mouse_driver::open()` 在项目里**根本没有被调用**。真正的驱动构造链在
-> `Apotheosis.cpp` 的 `createInputDevices()` 和 `reconnectMouseDevice()` 里直接 `new`。
+> `Savior.cpp` 的 `createInputDevices()` 和 `reconnectMouseDevice()` 里直接 `new`。
 > 另外轴屏蔽/按键屏蔽**不走 `IDriver`**，而是在 `hotkey_blocking.cpp` /
 > `macro_engine.cpp` 里**按后端名字符串**分发。
 
@@ -53,7 +53,7 @@ Janus/host/janus/
 ├── janus_proto.h / .cpp       协议编解码
 ├── janus_transport.h / .cpp   平台传输（UDP / 串口）
 └── janus_connection.h / .cpp  会话状态机
-Apotheosis/src/mouse/
+Savior/src/mouse/
 └── janus_driver.h / .cpp      IDriver 实现
 ```
 
@@ -78,7 +78,7 @@ Apotheosis/src/mouse/
 > ⚠️ 这个 CMake 用的是**显式源码列表**，不是 glob —— 不加就编不进去，
 > 但也不会误伤别的文件（这点反而安全）。
 
-### 1.2 `Apotheosis/src/Apotheosis.h` —— 全局声明
+### 1.2 `Savior/src/Savior.h` —— 全局声明
 
 在现有 `extern std::shared_ptr<mouse_driver::IDriver> ferrumDriver;`（约第 32 行）附近**追加 3 行**：
 
@@ -88,7 +88,7 @@ extern std::shared_ptr<mouse_driver::JanusDriver> janusDriver; // guarded by inp
 extern std::string janusLastError;
 ```
 
-### 1.3 `Apotheosis/src/config/config.h` —— 配置字段
+### 1.3 `Savior/src/config/config.h` —— 配置字段
 
 在设备配置字段区（`ferrum_port` / `cpbox_port` 附近，约第 335 行）**追加**：
 
@@ -101,7 +101,7 @@ extern std::string janusLastError;
     int         janus_baudrate = 6000000;
 ```
 
-### 1.4 `Apotheosis/src/config/config.cpp` —— 读取（两处）
+### 1.4 `Savior/src/config/config.cpp` —— 读取（两处）
 
 **（a）读取字段**：在 `ferrum_baudrate` / `cpbox_port` 的读取处（约第 489 行）后面追加：
 
@@ -136,7 +136,7 @@ extern std::string janusLastError;
         << "janus_baudrate = " << janus_baudrate << "\n"
 ```
 
-### 1.5 `Apotheosis/src/Apotheosis.cpp` —— 构造链（★ 两处！）
+### 1.5 `Savior/src/Savior.cpp` —— 构造链（★ 两处！）
 
 这个文件里**有两个**构造函数，都要加：
 
@@ -202,7 +202,7 @@ std::shared_ptr<mouse_driver::JanusDriver> janusDriver;   // guarded by inputDev
 std::string janusLastError;
 ```
 
-### 1.6 `Apotheosis/src/keyboard/hotkey_blocking.cpp` —— ★ 屏蔽功能的关键
+### 1.6 `Savior/src/keyboard/hotkey_blocking.cpp` —— ★ 屏蔽功能的关键
 
 **这是最容易漏、漏了症状最怪的一处**：轴屏蔽和按键屏蔽**不走 `IDriver`**，
 而是按后端名分发。不加分支的话，Janus 的**轴屏蔽会静默失效**
@@ -230,7 +230,7 @@ std::shared_ptr<mouse_driver::IDriver> otherDriver(const std::string& backend) {
 #include "mouse/janus_driver.h"
 ```
 
-### 1.7 `Apotheosis/src/macro/macro_engine.cpp` —— 宏输出
+### 1.7 `Savior/src/macro/macro_engine.cpp` —— 宏输出
 
 同文件里有 3 处按后端名取驱动（约第 132、290、292 行），都要加 Janus：
 
@@ -245,7 +245,7 @@ std::shared_ptr<mouse_driver::IDriver> otherDriver(const std::string& backend) {
 
 ## 2. 建议改（不改也能跑，但体验/正确性打折）
 
-### 2.1 `Apotheosis/src/runtime/aim_loop.cpp:1248` —— 自动停火的后端白名单
+### 2.1 `Savior/src/runtime/aim_loop.cpp:1248` —— 自动停火的后端白名单
 
 ```cpp
             const bool methodOk = cfg.input_method == "MAKCU" ||
@@ -259,7 +259,7 @@ std::shared_ptr<mouse_driver::IDriver> otherDriver(const std::string& backend) {
 > 不加的话：**自动停火（trigger_auto_stop）对 Janus 不生效**。
 > 这是个安全功能，建议加。
 
-### 2.2 `Apotheosis/src/mouse/mouse.cpp:167` —— Ferrum 专用慢日志
+### 2.2 `Savior/src/mouse/mouse.cpp:167` —— Ferrum 专用慢日志
 
 那一段是 `strcmp(name,"FERRUM")==0` 的专用诊断，**Janus 不需要**。
 如果想给 Janus 也加一条慢发日志，照抄那段并把名字换成 `JANUS`
@@ -305,10 +305,10 @@ std::shared_ptr<mouse_driver::IDriver> otherDriver(const std::string& backend) {
 改动都是**追加式**的（不改现有逻辑）。回退：
 
 ```bash
-git checkout -- CMakeLists.txt Apotheosis/src/Apotheosis.h Apotheosis/src/Apotheosis.cpp \
-                Apotheosis/src/config/config.h Apotheosis/src/config/config.cpp \
-                Apotheosis/src/keyboard/hotkey_blocking.cpp Apotheosis/src/macro/macro_engine.cpp \
-                Apotheosis/src/runtime/aim_loop.cpp
+git checkout -- CMakeLists.txt Savior/src/Savior.h Savior/src/Savior.cpp \
+                Savior/src/config/config.h Savior/src/config/config.cpp \
+                Savior/src/keyboard/hotkey_blocking.cpp Savior/src/macro/macro_engine.cpp \
+                Savior/src/runtime/aim_loop.cpp
 ```
 
 新增的 8 个文件删掉即可，不影响任何现有功能。
@@ -319,11 +319,11 @@ git checkout -- CMakeLists.txt Apotheosis/src/Apotheosis.h Apotheosis/src/Apothe
 
 | 项 | 说明 |
 |---|---|
-| **未编译** | 本机是 macOS，Apotheosis 需要 MSVC+Qt6+CUDA。8 个新文件做过语法检查，但**改动后的现有文件没编译过** |
+| **未编译** | 本机是 macOS，Savior 需要 MSVC+Qt6+CUDA。8 个新文件做过语法检查，但**改动后的现有文件没编译过** |
 | **未实机** | 没有板子，协议只能靠"固件 C ↔ 主机 C++ 字节级一致"的测试保证（435 项） |
 | **`get_string` 函数名** | 1.4(a) 里的配置读取函数名请照抄同文件现有写法 |
 | **串口不需要 RTS/CTS** | PC 侧开不开都行：固件的 RTS/CTS 是 **MCU↔CH346C 的 UART 之间**，PC 到 CH346C 走 USB，由芯片内部处理 |
-| **`janus_ip_port` 默认 17890** | 与 Apotheosis 的"局域网调参"端口同号。**不同设备上的同号端口不冲突**，但建议换个专用端口（改 `Janus/firmware/User/app_cfg.h` 的 `NET_PORT_DEFAULT` 与此处一致即可） |
+| **`janus_ip_port` 默认 17890** | 与 Savior 的"局域网调参"端口同号。**不同设备上的同号端口不冲突**，但建议换个专用端口（改 `Janus/firmware/User/app_cfg.h` 的 `NET_PORT_DEFAULT` 与此处一致即可） |
 
 
 ---
@@ -335,17 +335,17 @@ git checkout -- CMakeLists.txt Apotheosis/src/Apotheosis.h Apotheosis/src/Apothe
 | 文件 | 新增 | 修改 | 内容 |
 |---|---|---|---|
 | `CMakeLists.txt` | 5 | 0 | 4 个 Janus 源码加入显式列表 |
-| `Apotheosis/src/Apotheosis.h` | 3 | 0 | `JanusDriver` 前置声明 + `janusDriver` / `janusLastError` |
-| `Apotheosis/src/Apotheosis.cpp` | 31 | 0 | include + 全局定义 + **两个函数各一套**（声明/分支/赋值） |
-| `Apotheosis/src/config/config.h` | 6 | 0 | `janus_ip` / `janus_ip_port` / `janus_port` / `janus_baudrate` |
-| `Apotheosis/src/config/config.cpp` | 10 | 2 | 读字段、写回、模板注释；校验放行 JANUS |
-| `Apotheosis/src/keyboard/hotkey_blocking.cpp` | 4 | 1 | include + `otherDriver()` 加 JANUS 分支 |
-| `Apotheosis/src/macro/macro_engine.cpp` | 10 | 5 | include + 3 处分发 + 键盘分支 + inputError 白名单 |
-| `Apotheosis/src/runtime/aim_loop.cpp` | 2 | 1 | 自动停火后端白名单 |
-| `Apotheosis/src/mouse/mouse_driver.h` | 1 | 0 | `kBackendJanus` 声明 |
-| `Apotheosis/src/mouse/mouse_driver.cpp` | 2 | 0 | `kBackendJanus` 定义 + 加入 `backendNames()` |
-| `Apotheosis/qt_ui/pages/HardwarePage.cpp` | 1 | 0 | 下拉列表加 `"JANUS"` |
-| `Apotheosis/qt_ui/config/ConfigManager.cpp` | 1 | 0 | `inputMethod()` 校验放行 `"JANUS"` |
+| `Savior/src/Savior.h` | 3 | 0 | `JanusDriver` 前置声明 + `janusDriver` / `janusLastError` |
+| `Savior/src/Savior.cpp` | 31 | 0 | include + 全局定义 + **两个函数各一套**（声明/分支/赋值） |
+| `Savior/src/config/config.h` | 6 | 0 | `janus_ip` / `janus_ip_port` / `janus_port` / `janus_baudrate` |
+| `Savior/src/config/config.cpp` | 10 | 2 | 读字段、写回、模板注释；校验放行 JANUS |
+| `Savior/src/keyboard/hotkey_blocking.cpp` | 4 | 1 | include + `otherDriver()` 加 JANUS 分支 |
+| `Savior/src/macro/macro_engine.cpp` | 10 | 5 | include + 3 处分发 + 键盘分支 + inputError 白名单 |
+| `Savior/src/runtime/aim_loop.cpp` | 2 | 1 | 自动停火后端白名单 |
+| `Savior/src/mouse/mouse_driver.h` | 1 | 0 | `kBackendJanus` 声明 |
+| `Savior/src/mouse/mouse_driver.cpp` | 2 | 0 | `kBackendJanus` 定义 + 加入 `backendNames()` |
+| `Savior/qt_ui/pages/HardwarePage.cpp` | 1 | 0 | 下拉列表加 `"JANUS"` |
+| `Savior/qt_ui/config/ConfigManager.cpp` | 1 | 0 | `inputMethod()` 校验放行 `"JANUS"` |
 
 ### 已经做过的验证
 
@@ -370,12 +370,12 @@ git checkout -- CMakeLists.txt Apotheosis/src/Apotheosis.h Apotheosis/src/Apothe
 ### 回退
 
 ```bash
-git checkout -- CMakeLists.txt Apotheosis/src/Apotheosis.h Apotheosis/src/Apotheosis.cpp \
-                Apotheosis/src/config/config.h Apotheosis/src/config/config.cpp \
-                Apotheosis/src/mouse/mouse_driver.h Apotheosis/src/mouse/mouse_driver.cpp \
-                Apotheosis/src/keyboard/hotkey_blocking.cpp Apotheosis/src/macro/macro_engine.cpp \
-                Apotheosis/src/runtime/aim_loop.cpp \
-                Apotheosis/qt_ui/pages/HardwarePage.cpp Apotheosis/qt_ui/config/ConfigManager.cpp
+git checkout -- CMakeLists.txt Savior/src/Savior.h Savior/src/Savior.cpp \
+                Savior/src/config/config.h Savior/src/config/config.cpp \
+                Savior/src/mouse/mouse_driver.h Savior/src/mouse/mouse_driver.cpp \
+                Savior/src/keyboard/hotkey_blocking.cpp Savior/src/macro/macro_engine.cpp \
+                Savior/src/runtime/aim_loop.cpp \
+                Savior/qt_ui/pages/HardwarePage.cpp Savior/qt_ui/config/ConfigManager.cpp
 ```
 
 ```

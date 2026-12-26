@@ -1,9 +1,9 @@
 /**
  * @file    janus_wiring_expr_test.cpp
- * @brief   ★ 复刻 Apotheosis 接线处的 C++ 表达式，验证类型正确
+ * @brief   ★ 复刻 Savior 接线处的 C++ 表达式，验证类型正确
  *
  * 为什么需要这个测试：
- *   挂载改动落在 `Apotheosis.cpp` / `hotkey_blocking.cpp` / `macro_engine.cpp`，
+ *   挂载改动落在 `Savior.cpp` / `hotkey_blocking.cpp` / `macro_engine.cpp`，
  *   而这三个文件依赖 Qt / CUDA / TensorRT，在本机**编不了**。
  *
  *   但那些改动里真正有"类型风险"的只有几个表达式：
@@ -14,7 +14,7 @@
  *
  *   本文件把这些表达式**一字不差地抄过来**，用 static_assert 把类型钉死。
  *   于是"接线表达式写对了吗"这件事就有了编译器级别的证据，
- *   不需要整个 Apotheosis 的构建环境。
+ *   不需要整个 Savior 的构建环境。
  *
  * 编译：见 tests/check_janus_host.sh
  */
@@ -30,7 +30,7 @@
 using mouse_driver::IDriver;
 using mouse_driver::JanusDriver;
 
-/* ============================ ① 全局对象（复刻 Apotheosis.cpp） ============================ */
+/* ============================ ① 全局对象（复刻 Savior.cpp） ============================ */
 
 /* 其它后端：和项目里一样是 shared_ptr<IDriver> */
 std::shared_ptr<IDriver> ferrumDriver;
@@ -47,7 +47,7 @@ std::string janusLastError;
 
 /* `nextJanus = JanusDriver::openUdp(...)` 能成立：
  * openUdp 返回 unique_ptr<JanusDriver>，nextJanus 是 shared_ptr<JanusDriver>，
- * shared_ptr 有从 unique_ptr&& 的转换赋值。这是 Apotheosis.cpp 那两行的前提。 */
+ * shared_ptr 有从 unique_ptr&& 的转换赋值。这是 Savior.cpp 那两行的前提。 */
 static_assert(std::is_assignable_v<std::shared_ptr<JanusDriver>&,
                                    std::unique_ptr<JanusDriver>>,
               "shared_ptr 必须能从 openUdp() 返回的 unique_ptr 赋值");
@@ -99,7 +99,7 @@ static const IDriver* rawChain(const std::string& backend)
 
 /* ============================ ③b 复刻 keyboard_listener 的后端链 ============================ */
 
-/* PNA 的全局对象（Apotheosis.h 里是 shared_ptr<IDriver>） */
+/* PNA 的全局对象（Savior.h 里是 shared_ptr<IDriver>） */
 std::shared_ptr<IDriver> pnaDriver;
 
 /** 与 keyboard_listener.cpp 的 deviceKeyboardState() 完全同形。
@@ -140,7 +140,7 @@ int main()
 {
     std::printf("=== Janus 接线表达式 · 类型与行为验证 ===\n");
 
-    /* --- 1. unique_ptr → shared_ptr 赋值（Apotheosis.cpp 的那两行） --- */
+    /* --- 1. unique_ptr → shared_ptr 赋值（Savior.cpp 的那两行） --- */
     {
         std::shared_ptr<JanusDriver> nextJanus;
         /* 无效地址会确定性地返回一个"连不上"的实例，且无需实际网络。

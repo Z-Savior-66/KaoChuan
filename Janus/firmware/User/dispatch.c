@@ -2,11 +2,11 @@
  * @file    dispatch.c
  * @brief   命令分发实现
  *
- * 设计要点（对齐 Apotheosis 架构）：
+ * 设计要点（对齐 Savior 架构）：
  *
  *   1. ACK-free 默认。
  *      数据帧里 SEQ 的 bit7 是"请求应答位"。上位机默认不置位 —— 于是固件
- *      收到即执行、不产生任何反向流量。这是 Apotheosis 的
+ *      收到即执行、不产生任何反向流量。这是 Savior 的
  *      "上位机必须 ACK-free：写完即视为成功，不要等待应答" 在设备侧的对应实现。
  *
  *   2. 位移命令不做任何"攒批"，到达即入注入队列，由 HID 输出节拍取走。
@@ -240,7 +240,7 @@ static void cmd_move(const proto_frame_t *f, uint8_t raw)
 static void cmd_move_batch(const proto_frame_t *f)
 {
     /* ★ 逐段入队，而不是求和成一个总位移。
-     *   求和会让中间轨迹丢失，影响 Apotheosis 的落点复现。 */
+     *   求和会让中间轨迹丢失，影响 Savior 的落点复现。 */
     uint8_t n, i;
     if (f->len < 1u) { return; }
     n = f->payload[0];
@@ -427,7 +427,7 @@ static void cmd_set_net(const proto_frame_t *f)
 static void cmd_get_version(link_t *l, const proto_frame_t *f)
 {
     /* payload 11 字节，布局见 proto.h 的 RESP_VERSION_LEN 说明。
-     * ★ caps 是 u32 且与 Apotheosis 的 mouse_driver::Capability 逐位一致 ——
+     * ★ caps 是 u32 且与 Savior 的 mouse_driver::Capability 逐位一致 ——
      *   上位机驱动可以直接把它交给 IDriver::capabilities()，无需映射。 */
     uint8_t  p[RESP_VERSION_LEN + RESP_SEQ_ECHO_LEN];
     uint16_t vid = DEF_USB_VID, pid = DEF_USB_PID;
@@ -957,7 +957,7 @@ static void handle_frame(link_t *l, const proto_frame_t *f)
     /* ---- ★ 断连保护：静默超时后回来的第一条命令怎么处理 ----
      *
      * 曾经的做法是"拒绝"（回 NAK_BUSY）。**那是错的**，原因：
-     *   Apotheosis 只在瞄准时才发命令。于是每次交战之间的停顿都会让
+     *   Savior 只在瞄准时才发命令。于是每次交战之间的停顿都会让
      *   "停顿后的第一帧修正"被拒掉；更糟的是，如果上位机是"几秒发一条"
      *   那种低频用法，**每一条都会被拒** —— 设备完全不可用。
      *

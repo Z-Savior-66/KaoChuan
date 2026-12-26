@@ -54,7 +54,7 @@ def main():
     release = evidence / 'release-v1.14'
     release.mkdir(exist_ok=True)
     desktop = Path('C:/Users/Administrator/Desktop')
-    app = root / 'build/Apotheosis/Apotheosis.exe'
+    app = root / 'build/Savior/Savior.exe'
     assert '0x0114u' in (root / 'Janus/firmware/User/app_cfg.h').read_text(encoding='utf-8')
     sources = {}
     for source in (root / 'Janus/firmware/User').iterdir():
@@ -176,7 +176,7 @@ SHA256：{sha(app)}
 应从原运行目录使用，依赖库已随本次构建部署；无需复制单个 EXE 到别处。
 本轮没有启动应用；下次由用户启动或重开这个程序时使用新代码。
 上位机串口优化兼容当前 v1.13；如果使用外部程序或 Python 直接发包，
-外部程序不会因为更新 Apotheosis 而自动获得这项发送端优化。
+外部程序不会因为更新 Savior 而自动获得这项发送端优化。
 
 集中固件：{firmware}
 SHA256：{sha(firmware)}
@@ -203,7 +203,7 @@ https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-commtimeo
         for source in sorted((root / 'Janus').rglob('*')):
             if source.is_file() and source.suffix in ('.c', '.h', '.cpp', '.py', '.md', '.txt', '.ps1'):
                 archive.write(source, 'repository/' + str(source.relative_to(root)))
-        for source in (root / 'Apotheosis/src/mouse').glob('janus_driver.*'):
+        for source in (root / 'Savior/src/mouse').glob('janus_driver.*'):
             archive.write(source, 'repository/' + str(source.relative_to(root)))
         for name in ('validation.json', '说明.txt'):
             archive.write(release / name, name)

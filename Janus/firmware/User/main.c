@@ -4,7 +4,7 @@
  *
  * 数据流总览（从左到右）：
  *
- *   上位机(Apotheosis)
+ *   上位机(Savior)
  *     │ 串口(CH346C→USART2/USART3) 或 网口(UDP)
  *     ▼
  *   link_serial / link_eth ──► proto 解析 ──► dispatch 分发

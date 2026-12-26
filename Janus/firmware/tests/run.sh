@@ -107,10 +107,10 @@ if [ -f "$JANUS_DIR/janus_connection.cpp" ]; then
     #   -fno-char8_t 是必须的：mouse_driver.h 里有 u8"..." 字面量，
     #   C++20 下 u8"" 是 char8_t[]，而 MSVC（真实工具链）关掉了 char8_t。
     $CXX -std=c++20 -fno-char8_t -Os -Wall -Wextra -pthread \
-        -I"$JANUS_DIR" -I../Apotheosis/mouse -I../Apotheosis -IUser -Itests/stubs-lite \
+        -I"$JANUS_DIR" -I../Savior/mouse -I../Savior -IUser -Itests/stubs-lite \
         tests/janus_connection_test.cpp \
         "$JANUS_DIR/janus_connection.cpp" "$JANUS_DIR/janus_proto.cpp" \
-        ../Apotheosis/mouse/janus_driver.cpp \
+        ../Savior/mouse/janus_driver.cpp \
         /tmp/_fw_proto.o -o /tmp/km002_conn
     /tmp/km002_conn || FAIL=1
 fi

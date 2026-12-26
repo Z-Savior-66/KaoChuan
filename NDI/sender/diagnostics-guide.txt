@@ -1,4 +1,4 @@
-Apotheosis NDI 发射器 MODE-20261014-8（双发送模式，黑金界面）
+Savior NDI 发射器 MODE-20261014-8（双发送模式，黑金界面）
 
 顶部模式按钮：停止发送后选择“小缓存 · 固定节拍”或“最新帧 · 即到即发”，再开始发送。
 小缓存保留 PACE-7 的3帧有序缓冲和固定发送节拍，无新帧时重发上一帧。
@@ -7,7 +7,7 @@ Apotheosis NDI 发射器 MODE-20261014-8（双发送模式，黑金界面）
 界面分开显示总发送、新帧、重复帧与平均发送等待；切换模式后清空上次指标。
 session.json 的 send_pacing / latest_frame / send_queue_capacity 明确标记模式；CLI 用 --latest-frame。
 queue_wait_avg 为新帧准备好到提交的平均等待；capture_to_send_avg 包含读回与等待，均不含网络/接收端。
-界面复用 Apotheosis 主题，Qt运行库随环境包分发，旧设置和已应用的DPAPI密钥保持兼容。
+界面复用 Savior 主题，Qt运行库随环境包分发，旧设置和已应用的DPAPI密钥保持兼容。
 
 新增分阶段诊断：dxgi_release、dxgi_acquire（请求超时、进入/退出QPC、源更新时间、CPU周期）、
 gpu_submit（复制提交、Signal、Flush）、gpu_wake_detail、readback_map_enter。
@@ -73,7 +73,7 @@ CPU 转色增加一倍 GPU->CPU 读回量：416×416 为692224字节；发送仍
 UYVY。这是把GPU调度压力移至CPU的取舍，未保证实际游戏会改善或达到240。
 GPU 完成后直接 Map 的修复保留。旧接收端可直接接收，无需更换。
 
-1. 使用桌面原目录中的 ndi_sender.exe（以管理员身份运行），确认界面版本是 MODE-20261014-8。
+1. 使用桌面原目录中的 NDI.exe（以管理员身份运行），确认界面版本是 MODE-20261014-8。
 2. 本轮选择 DXGI UYVY（CPU 转色）、区域 416、目标 165fps；保留原来的源名、IP 和密钥。
 3. 接收电脑照常连接，点击“开始发送”。请不要用“纯采集自检”代替发送测试。
 4. 切回游戏，保持平时会掉帧的分辨率、画质，在实战或训练场连续运动 2～3 分钟。

@@ -14,7 +14,7 @@
 .\NDI\build.ps1 -SkipPackage
 ```
 
-输出为 `build/NDI发射端/ndi_sender.exe`。此构建只使用 MSVC、Qt 和 NDI，不检测 CUDA、TensorRT 或主程序依赖。去掉 `-SkipPackage` 会生成 NDI 环境包。
+输出为 `build/NDI发射端/NDI.exe`。此构建只使用 MSVC、Qt 和 NDI，不检测 CUDA、TensorRT 或主程序依赖。去掉 `-SkipPackage` 会生成 NDI 环境包。
 
 格式转换和 GPU 验证工具可按需构建：
 
@@ -22,6 +22,6 @@
 .\build\toolchain\python-tools\cmake\data\bin\cmake.exe --build build/workspace-ndi --target verify_cpu_uyvy verify_gpu_uyvy verify_gpu_wakeup verify_shared_roi
 ```
 
-Python 诊断工具保留在 `sender/`，如 `analyze_diagnostics.py`、`watch_diagnostics.py`、`verify_diagnostics.py`。主程序专用的接收适配器位于 `Apotheosis/src/capture/ndi_capture.*`。
+Python 诊断工具保留在 `sender/`，如 `analyze_diagnostics.py`、`watch_diagnostics.py`、`verify_diagnostics.py`。主程序专用的接收适配器位于 `Savior/src/capture/ndi_capture.*`。
 
 Qt 主题来自 `shared/qt/`；构建和依赖参数见 [工作区说明](../README.md)。

@@ -30,7 +30,7 @@
 
 namespace sender {
 namespace {
-constexpr wchar_t Registry[] = L"Software\\Apotheosis\\NdiSender";
+constexpr wchar_t Registry[] = L"Software\\Savior\\NdiSender";
 std::wstring wide(const std::string& value) {
     const int n=MultiByteToWideChar(CP_UTF8,0,value.data(),int(value.size()),nullptr,0);
     std::wstring result(n,L'\0'); if(n) MultiByteToWideChar(CP_UTF8,0,value.data(),int(value.size()),result.data(),n); return result;
@@ -112,7 +112,7 @@ public:
     std::vector<QWidget*> locked;
     explicit Window(bool selfTest) : persistMode(!selfTest) {
         if(!stop) throw std::runtime_error("Cannot create stop event");
-        setObjectName("centralWidget"); setWindowTitle("Apotheosis · NDI 发射器");
+        setObjectName("centralWidget"); setWindowTitle("Savior · NDI 发射器");
         const auto available=QGuiApplication::primaryScreen()->availableGeometry().size()-QSize(64,64);
         setMinimumSize(std::min(760,available.width()),std::min(620,available.height()));
         resize(std::min(940,available.width()),std::min(940,available.height()));
@@ -120,8 +120,8 @@ public:
         auto* scroll=new QScrollArea; scroll->setWidgetResizable(true); scroll->setFrameShape(QFrame::NoFrame); outer->addWidget(scroll);
         auto* content=new QWidget; content->setObjectName("centralWidget"); scroll->setWidget(content);
         auto* root=new QVBoxLayout(content); root->setContentsMargins(24,20,24,20); root->setSpacing(14);
-        auto* header=new QHBoxLayout; auto* logo=new QLabel; logo->setPixmap(QPixmap(":/assets/apotheosis_logo.png").scaled(44,44,Qt::KeepAspectRatio,Qt::SmoothTransformation)); header->addWidget(logo);
-        auto* titles=new QVBoxLayout; titles->setSpacing(3); auto* title=label("Apotheosis"); title->setStyleSheet("font-size:22px;font-weight:500;"); titles->addWidget(title); titles->addWidget(label("NDI 桌面发射器 / MODE-20261014-8","secondary")); header->addLayout(titles); header->addStretch();
+        auto* header=new QHBoxLayout; auto* logo=new QLabel; logo->setPixmap(QPixmap(":/assets/savior_logo.png").scaled(44,44,Qt::KeepAspectRatio,Qt::SmoothTransformation)); header->addWidget(logo);
+        auto* titles=new QVBoxLayout; titles->setSpacing(3); auto* title=label("Savior"); title->setStyleSheet("font-size:22px;font-weight:500;"); titles->addWidget(title); titles->addWidget(label("NDI 桌面发射器 / MODE-20261014-8","secondary")); header->addLayout(titles); header->addStretch();
         status=label("待机"); status->setObjectName("senderStatus"); header->addWidget(status); root->addLayout(header);
         QVBoxLayout* modeLayout=nullptr; root->addWidget(card(modeLayout,"发送模式")); auto* modes=new QHBoxLayout;
         buffered=new QPushButton("小缓存 · 固定节拍"); latest=new QPushButton("最新帧 · 即到即发"); auto* group=new QButtonGroup(this);
@@ -134,7 +134,7 @@ public:
         };
         metric("总发送",sendValue,"fps"); metric("新帧",freshValue,"fps"); metric("重复帧",repeatValue,"fps"); metric("发送等待 · 平均",waitValue,"ms"); root->addLayout(metrics);
         QVBoxLayout* videoLayout=nullptr; root->addWidget(card(videoLayout,"视频采集")); auto* grid=new QGridLayout; grid->setHorizontalSpacing(14); grid->setVerticalSpacing(12);
-        name=new QLineEdit(QString::fromStdWString(readString(L"Name",L"Apotheosis"))); name->setMaxLength(200);
+        name=new QLineEdit(QString::fromStdWString(readString(L"Name",L"Savior"))); name->setMaxLength(200);
         format=new QComboBox; format->addItems({"UYVY · CPU 转色","RGB · 直接裁切"}); format->setCurrentIndex(readString(L"CaptureFormat",L"UYVY")==L"UYVY"?0:1);
         grid->addWidget(field("源名称",name),0,0,1,2); grid->addWidget(field("图像格式",format),0,2,1,2);
         monitor=new QComboBox;
@@ -190,7 +190,7 @@ public:
         if(!plain.empty()) { auto bytes=unhex(plain); if(bytes.size()!=32) throw std::runtime_error("Shared key requires 64 hexadecimal digits");
             // Preserve the blob for an unchanged key: AppliedKey stays valid.
             const auto old=readString(L"Key"); if(decryptKey(old)!=hex(bytes.data(),bytes.size())) { DATA_BLOB input{DWORD(bytes.size()),bytes.data()},output{};
-                if(!CryptProtectData(&input,L"Apotheosis NDI",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&output)) throw std::runtime_error("Cannot protect key");
+                if(!CryptProtectData(&input,L"Savior NDI",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&output)) throw std::runtime_error("Cannot protect key");
                 const auto encrypted=hex(output.pbData,output.cbData); LocalFree(output.pbData); writeString(registry,L"Key",encrypted); } SecureZeroMemory(bytes.data(),bytes.size()); }
     }
     bool policy(const std::wstring& action,const std::wstring& address,const std::wstring& selectedRole) {
@@ -219,7 +219,7 @@ protected:
 };
 }
 int ui(HINSTANCE,bool selfTest) {
-    int argc=1;char appName[]="ndi_sender";char* argv[]={appName,nullptr};QApplication app(argc,argv);ApotheosisTheme::apply(app);QFile theme(":/style/theme.qss");if(!theme.open(QIODevice::ReadOnly))throw std::runtime_error("Cannot load Apotheosis theme");
+    int argc=1;char appName[]="NDI";char* argv[]={appName,nullptr};QApplication app(argc,argv);SaviorTheme::apply(app);QFile theme(":/style/theme.qss");if(!theme.open(QIODevice::ReadOnly))throw std::runtime_error("Cannot load Savior theme");
     app.setStyleSheet(QString::fromUtf8(theme.readAll())+QStringLiteral("QScrollArea{background:transparent;border:none;}QPushButton#modeButton:checked{background:#302B20;border:1px solid #D5B56B;color:#E9CD8A;}QLabel#senderStatus{background:#222226;border:1px solid #35332D;border-radius:12px;padding:6px 14px;color:#D5B56B;}"));
     Window window(selfTest);if(!selfTest){window.show();return app.exec();}window.setAttribute(Qt::WA_DontShowOnScreen);window.show();app.processEvents();
     bool valid=window.start->isEnabled()&&!window.stopButton->isEnabled()&&window.format->count()==2&&window.key->echoMode()==QLineEdit::Password;
@@ -228,7 +228,7 @@ int ui(HINSTANCE,bool selfTest) {
     for(int i=0;i<300;++i)window.append(QString(600,'0'));window.append("capture=240.00fps send=240.00fps fresh=223.00fps repeat=17.00fps queue_wait_avg=3.05ms capture_to_send_avg=5.08ms LOG_RETENTION_OK");valid=valid&&window.log->toPlainText().contains("LOG_RETENTION_OK")&&window.log->document()->blockCount()<=240&&window.freshValue->text()=="223.00"&&window.waitValue->text()=="3.05"&&readString(L"Key")==unchangedBlob;
     std::array<BYTE,32> secret{};for(size_t i=0;i<secret.size();++i)secret[i]=BYTE(i);DATA_BLOB input{DWORD(secret.size()),secret.data()},encrypted{};valid=valid&&CryptProtectData(&input,L"NDI self-test",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&encrypted);if(encrypted.pbData){valid=valid&&decryptKey(hex(encrypted.pbData,encrypted.cbData))==hex(secret.data(),secret.size());LocalFree(encrypted.pbData);}
     const auto snapshots=qEnvironmentVariable("NDI_UI_SNAPSHOT_DIR");if(!snapshots.isEmpty()){
-        QDir().mkpath(snapshots);window.log->clear();window.peer->setText("192.0.2.10");window.key->setText(QString(64,'0'));window.name->setText("Apotheosis");window.append("对照测试 · 小缓存 / 最新帧\n等待接收端连接，开始后切回游戏。");
+        QDir().mkpath(snapshots);window.log->clear();window.peer->setText("192.0.2.10");window.key->setText(QString(64,'0'));window.name->setText("Savior");window.append("对照测试 · 小缓存 / 最新帧\n等待接收端连接，开始后切回游戏。");
         window.buffered->click();window.securityBody->hide();app.processEvents();valid=valid&&window.grab().save(snapshots+"/buffered.png");
         window.latest->click();app.processEvents();valid=valid&&window.grab().save(snapshots+"/latest.png");
         window.resize(940,1000);window.securityBody->show();if(auto* tb=window.findChild<QPushButton*>("securityToggle")){tb->setIcon(chevronIcon(true));tb->setText("收起连接配置");}app.processEvents();

@@ -1,11 +1,11 @@
-param(
+﻿param(
     [ValidateRange(3,60)][int]$Seconds=25,
     [ValidateRange(0,60)][int]$DelaySeconds=0,
     [switch]$AllowIdle,
     [string]$Destination=''
 )
 $ErrorActionPreference='Stop'
-$senderProcesses=@(Get-CimInstance Win32_Process -Filter "Name='ndi_sender.exe'")
+$senderProcesses=@(Get-CimInstance Win32_Process -Filter "Name='NDI.exe'")
 $gameProcesses=@(Get-CimInstance Win32_Process -Filter "Name='DeltaForceClient-Win64-Shipping.exe'")
 if(!$AllowIdle -and ($senderProcesses.Count -ne 1 -or $gameProcesses.Count -ne 1)) {
     throw 'Run one NDI sender and the game first. No programs were started or stopped.'
@@ -23,7 +23,7 @@ $Destination=(Resolve-Path -LiteralPath $Destination).Path
 $metadata=[ordered]@{
     sender=$senderProcesses | Select-Object Name,ProcessId,ExecutablePath
     game=$gameProcesses | Select-Object Name,ProcessId,ExecutablePath
-    capture_processes=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match 'ndi_sender|DeltaForce|FNSender|obs64|ToDesk|NVIDIA.*Overlay'} | Select-Object Name,ProcessId)
+    capture_processes=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^NDI\.exe$|DeltaForce|FNSender|obs64|ToDesk|NVIDIA.*Overlay'} | Select-Object Name,ProcessId)
     seconds=$Seconds
     started_local=(Get-Date).ToString('o')
     stage_logs=@()

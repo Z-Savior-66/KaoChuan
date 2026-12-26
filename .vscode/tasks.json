@@ -11,7 +11,7 @@
   },
   "tasks": [
     {
-      "label": "cmake: 构建 Apotheosis 主客户端 (本地调试 RelWithDebInfo)",
+      "label": "cmake: 构建 Savior 主客户端 (本地调试 RelWithDebInfo)",
       "type": "shell",
       "command": "powershell.exe",
       "args": [
@@ -21,13 +21,13 @@
         "-File",
         "${workspaceFolder}/tools/build.ps1",
         "-Project",
-        "Apotheosis",
+        "Savior",
         "-Config",
         "RelWithDebInfo",
         "-LocalTest",
         "-SkipPackage",
         "-OutputDir",
-        "D:/KFGJ/cache/KaoChuan/build/apotheosis-debug-out"
+        "D:/KFGJ/cache/KaoChuan/build/savior-debug-out"
       ],
       "group": {
         "kind": "build",
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "label": "msvc: 构建 Apotheosis 启动器 (Debug)",
+      "label": "msvc: 构建 Savior 启动器 (Debug)",
       "type": "shell",
       "command": "powershell.exe",
       "args": [
@@ -46,12 +46,12 @@
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}/Apotheosis/client/launcher/build.ps1",
+        "${workspaceFolder}/Savior/client/launcher/build.ps1",
         "-DebugBuild",
         "-Server",
         "https://127.0.0.1:18443",
         "-OutExe",
-        "D:/KFGJ/cache/KaoChuan/build/launcher-debug/ApotheosisLauncher.exe"
+        "D:/KFGJ/cache/KaoChuan/build/launcher-debug/SaviorLauncher.exe"
       ],
       "group": "build",
       "problemMatcher": [
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "label": "go: 初始化本地调试配置 (Apotheosis/server)",
+      "label": "go: 初始化本地调试配置 (Savior/server)",
       "type": "shell",
       "command": "powershell.exe",
       "args": [
@@ -95,7 +95,7 @@
       "problemMatcher": []
     },
     {
-      "label": "go: 运行授权服务端测试 (Apotheosis/server)",
+      "label": "go: 运行授权服务端测试 (Savior/server)",
       "type": "shell",
       "command": "D:/KFGJ/Go/bin/go.exe",
       "args": [
@@ -104,24 +104,24 @@
         "./..."
       ],
       "options": {
-        "cwd": "${workspaceFolder}/Apotheosis/server"
+        "cwd": "${workspaceFolder}/Savior/server"
       },
       "group": "test",
       "problemMatcher": []
     },
     {
-      "label": "go: 构建授权服务端 (Apotheosis/server)",
+      "label": "go: 构建授权服务端 (Savior/server)",
       "type": "shell",
       "command": "D:/KFGJ/Go/bin/go.exe",
       "args": [
         "build",
         "-trimpath",
         "-o",
-        "${workspaceFolder}/Apotheosis/server/dist/server.exe",
+        "${workspaceFolder}/Savior/server/dist/server.exe",
         "."
       ],
       "options": {
-        "cwd": "${workspaceFolder}/Apotheosis/server"
+        "cwd": "${workspaceFolder}/Savior/server"
       },
       "group": "build",
       "problemMatcher": []
@@ -139,7 +139,7 @@
         "-Name",
         "controller_dynamics",
         "-SourceDir",
-        "${workspaceFolder}/Apotheosis/tests/controller_dynamics",
+        "${workspaceFolder}/Savior/tests/controller_dynamics",
         "-ExtraClFlags",
         "/Zc:char8_t-"
       ],
@@ -161,7 +161,7 @@
         "-Name",
         "lua_tests",
         "-SourceDir",
-        "${workspaceFolder}/Apotheosis/tests/lua_tests",
+        "${workspaceFolder}/Savior/tests/lua_tests",
         "-Targets",
         "lua_regression"
       ],
@@ -183,7 +183,7 @@
         "-Name",
         "input_routing",
         "-SourceDir",
-        "${workspaceFolder}/Apotheosis/tests/input_routing"
+        "${workspaceFolder}/Savior/tests/input_routing"
       ],
       "group": "build",
       "problemMatcher": [
