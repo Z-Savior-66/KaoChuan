@@ -15,7 +15,7 @@
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$cacheRoot = 'D:\KFGJ\cache\KaoChuan'
+$cacheRoot = 'D:\KFGJ\cache\Savior'
 $tmpDir = Join-Path $cacheRoot 'tmp'
 $outRoot = Join-Path $repoRoot 'build'
 

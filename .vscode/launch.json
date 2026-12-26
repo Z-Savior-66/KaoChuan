@@ -5,18 +5,18 @@
       "name": "启动客户端 (免登录调试)",
       "type": "cppvsdbg",
       "request": "launch",
-      "program": "D:/KFGJ/cache/KaoChuan/build/savior-debug-out/Savior.exe",
+      "program": "D:/KFGJ/cache/Savior/build/savior-debug-out/Savior.exe",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "D:/KFGJ/cache/KaoChuan/build/savior-debug-out",
+      "cwd": "D:/KFGJ/cache/Savior/build/savior-debug-out",
       "environment": [
         {
           "name": "TMP",
-          "value": "D:/KFGJ/cache/KaoChuan/tmp"
+          "value": "D:/KFGJ/cache/Savior/tmp"
         },
         {
           "name": "TEMP",
-          "value": "D:/KFGJ/cache/KaoChuan/tmp"
+          "value": "D:/KFGJ/cache/Savior/tmp"
         }
       ],
       "console": "integratedTerminal",

@@ -1,6 +1,6 @@
 ﻿param(
     [string]$ServerDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'Savior\server'),
-    [string]$DebugRoot = 'D:\KFGJ\cache\KaoChuan\server-debug',
+    [string]$DebugRoot = 'D:\KFGJ\cache\Savior\server-debug',
     [string]$Listen = '127.0.0.1:18443'
 )
 
@@ -11,7 +11,7 @@ if (-not (Test-Path -LiteralPath $goExe)) {
     $goExe = 'go'
 }
 
-$tmpDir = 'D:\KFGJ\cache\KaoChuan\tmp'
+$tmpDir = 'D:\KFGJ\cache\Savior\tmp'
 New-Item -ItemType Directory -Force -Path $DebugRoot | Out-Null
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
 

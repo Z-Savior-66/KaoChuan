@@ -10,8 +10,8 @@
     "GOPATH": "D:/KFGJ/cache/go/gopath",
     "GOCACHE": "D:/KFGJ/cache/go/build",
     "GOMODCACHE": "D:/KFGJ/cache/go/pkg/mod",
-    "TMP": "D:/KFGJ/cache/KaoChuan/tmp",
-    "TEMP": "D:/KFGJ/cache/KaoChuan/tmp"
+    "TMP": "D:/KFGJ/cache/Savior/tmp",
+    "TEMP": "D:/KFGJ/cache/Savior/tmp"
   },
   "go.delveConfig": {
     "debugAdapter": "dlv-dap",

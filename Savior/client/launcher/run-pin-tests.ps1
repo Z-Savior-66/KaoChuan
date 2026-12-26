@@ -2,9 +2,9 @@ $ErrorActionPreference='Stop'
 $env:GOPATH='D:\KFGJ\cache\go\gopath'
 $env:GOCACHE='D:\KFGJ\cache\go\build'
 $env:GOMODCACHE='D:\KFGJ\cache\go\pkg\mod'
-$env:TMP='D:\KFGJ\cache\KaoChuan\tmp'
-$env:TEMP='D:\KFGJ\cache\KaoChuan\tmp'
-$objDir='D:\KFGJ\cache\KaoChuan\build\launcher-tests'
+$env:TMP='D:\KFGJ\cache\Savior\tmp'
+$env:TEMP='D:\KFGJ\cache\Savior\tmp'
+$objDir='D:\KFGJ\cache\Savior\build\launcher-tests'
 New-Item -ItemType Directory -Force -Path $objDir, $env:TMP | Out-Null
 
 $goExe = if (Test-Path 'D:\KFGJ\Go\bin\go.exe') { 'D:\KFGJ\Go\bin\go.exe' } else { (Get-Command go.exe -ErrorAction Stop).Source }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(KaoChuanWorkspace LANGUAGES C CXX)
+project(SaviorWorkspace LANGUAGES C CXX)
 
 option(BUILD_JANUS "Build Janus host library and tools" ON)
 option(BUILD_NDI "Build NDI runtime and desktop sender" ON)

@@ -40,8 +40,8 @@ if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
     }
 }
 
-$tmpRoot = 'D:\KFGJ\cache\KaoChuan\tmp'
-$objDir = 'D:\KFGJ\cache\KaoChuan\build\launcher'
+$tmpRoot = 'D:\KFGJ\cache\Savior\tmp'
+$objDir = 'D:\KFGJ\cache\Savior\build\launcher'
 New-Item -ItemType Directory -Force -Path $tmpRoot, $objDir | Out-Null
 $env:TMP = $tmpRoot
 $env:TEMP = $tmpRoot

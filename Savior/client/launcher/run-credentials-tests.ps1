@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
-$env:TMP='D:\KFGJ\cache\KaoChuan\tmp'
-$env:TEMP='D:\KFGJ\cache\KaoChuan\tmp'
-$objDir='D:\KFGJ\cache\KaoChuan\build\launcher-tests'
+$env:TMP='D:\KFGJ\cache\Savior\tmp'
+$env:TEMP='D:\KFGJ\cache\Savior\tmp'
+$objDir='D:\KFGJ\cache\Savior\build\launcher-tests'
 New-Item -ItemType Directory -Force -Path $objDir, $env:TMP | Out-Null
 & .\build.ps1 | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'launcher build failed' }

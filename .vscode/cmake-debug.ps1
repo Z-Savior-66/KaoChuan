@@ -8,7 +8,7 @@
 
 $ErrorActionPreference = 'Stop'
 
-$cacheRoot = 'D:\KFGJ\cache\KaoChuan'
+$cacheRoot = 'D:\KFGJ\cache\Savior'
 $buildDir = Join-Path $cacheRoot ("build\" + $Name)
 $tmpDir = Join-Path $cacheRoot 'tmp'
 
